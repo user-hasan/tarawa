@@ -170,3 +170,49 @@ docs(frontend): clarify ownership matrix
 - كل PR يغلق Issue واحدة على الأقل.
 - لا تعدّل `docs/frontend/UI_DEVELOPMENT_PLAN.md` أو `TEAM_OWNERSHIP.md` دون مراجعة القائد.
 - أي Dependency جديدة = Issue منفصلة + موافقة القائد.
+
+---
+
+## 8. استكشاف الأخطاء: فشل `git push`
+
+### العَرَض
+
+```text
+fatal: unable to access 'https://github.com/user-hasan/tarawa.git/':
+Failed to connect to github.com port 443 ... Couldn't connect to server
+```
+
+مع تفعيل `GIT_CURL_VERBOSE=1`:
+
+```text
+Trying 140.82.121.4:443...
+connect to 140.82.121.4 port 443 failed: Bad access
+```
+
+### التشخيص
+
+- `curl https://github.com` و`gh api` يعملان، بينما `git-remote-https.exe` يفشل فورًا بـ `Bad access`.
+- السبب الأرجح: جدار حماية/برنامج حماية يمنع `git-remote-https.exe` من الاتصال الصادر، وليس مشكلة في الشبكة أو بيانات الاعتماد.
+- SSH متاح شبكيًا لكن لا يوجد مفتاح SSH على الجهاز (`Permission denied (publickey)`).
+
+### الحلول المقترحة (بالترتيب)
+
+1. **السماح لـ Git في جدار الحماية** (يتطلب صلاحية مدير):
+   - السماح لـ `C:\Program Files\Git\mingw64\libexec\git-core\git-remote-https.exe` بالاتصال الصادر على المنفذ 443.
+2. **استخدام SSH بدل HTTPS**:
+   ```powershell
+   ssh-keygen -t ed25519 -C "has7749an@gmail.com"
+   gh ssh-key add "$HOME\.ssh\id_ed25519.pub" --title "TARAWA workstation"
+   git remote set-url origin git@github.com:user-hasan/tarawa.git
+   git push -u origin main
+   ```
+   إن كان المنفذ 22 محظورًا، استخدم `ssh.github.com:443`.
+3. **إعادة المحاولة لاحقًا** إذا كان الحظر مؤقتًا (VPN/برنامج حماية).
+4. **التحقق من الحالة**:
+   ```powershell
+   git ls-remote origin
+   gh repo view user-hasan/tarawa --json defaultBranchRef
+   ```
+
+> الـ Issues والـ Labels تُنشأ عبر GitHub API ولا تعتمد على `git push`، لذلك يمكن إدارتها حتى لو تعذّر رفع الكود مؤقتًا.
+
