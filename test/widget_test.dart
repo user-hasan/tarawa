@@ -1,29 +1,45 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:tarawa/main.dart';
+
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUpAll(() async {
+    // Arabic date symbols are required by the bootstrap screen's formatter.
+    await initializeDateFormatting('ar');
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('TARAWA boots with the Arabic locale and RTL direction', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const TarawaApp());
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // The Arabic application name is rendered.
+    expect(find.text('طراوة'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    final BuildContext context = tester.element(find.byType(Scaffold));
+
+    // The app resolves to Arabic.
+    expect(Localizations.localeOf(context).languageCode, 'ar');
+
+    // Arabic renders right-to-left.
+    expect(Directionality.of(context), TextDirection.rtl);
+
+    // The first frame completed without framework errors.
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('TARAWA shows Arabic-formatted date and number samples', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const TarawaApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('اللغة'), findsOneWidget);
+    expect(find.text('العربية (RTL)'), findsOneWidget);
+    expect(find.text('التاريخ'), findsOneWidget);
+    expect(find.text('تنسيق الأرقام'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
