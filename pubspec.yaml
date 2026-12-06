@@ -57,6 +57,19 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Visual assets used by the TARAWA UI.
+  # Fonts are NOT listed here: declare them under the fonts: section
+  # only when real font files are added to assets/fonts/.
+  assets:
+    - assets/images/branding/
+    - assets/images/backgrounds/
+    - assets/images/illustrations/
+    - assets/images/placeholders/
+    - assets/icons/navigation/
+    - assets/icons/modules/
+    - assets/icons/status/
+    - assets/animations/
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
