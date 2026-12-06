@@ -31,6 +31,13 @@ dependencies:
   flutter:
     sdk: flutter
 
+  # Arabic localization and RTL support.
+  flutter_localizations:
+    sdk: flutter
+
+  # Locale-aware date and number formatting (Arabic by default).
+  intl: ^0.20.3
+
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
