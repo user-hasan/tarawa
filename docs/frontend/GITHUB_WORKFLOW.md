@@ -6,13 +6,15 @@
 
 | العنصر | الحالة |
 |---|---|
-| Git repository | ❌ غير مهيّأ (`git init` لم يُنفَّذ) |
-| Remote | ❌ لا يوجد |
-| Repository على GitHub | ❌ لا يوجد مستودع TARAWA على الحساب `user-hasan` |
+| Git repository | ✅ مهيّأ، الفرع `main` |
+| Remote | ✅ `origin` → `https://github.com/user-hasan/tarawa.git` |
+| Repository على GitHub | ✅ خاص: `user-hasan/tarawa` |
 | GitHub CLI | ✅ `gh 2.89.0` ومصادَق عليه |
-| Labels / Issues | ⏳ جاهزة للإنشاء بعد تحديد المستودع |
+| Labels / Issues | ✅ 28 Label + 26 Issue |
+| `main` المحلي = `origin/main` | ✅ نفس الـ commit |
 
-> **ملاحظة:** لم يتم إنشاء مستودع أو Issues تلقائيًا لأن ذلك قرار ملكية/ظهور يحتاج موافقة قائد المشروع.
+> تم إنشاء المستودع الخاص ورفع الـ Commit الأولي بعد نجاح إعادة المحاولة. التفاصيل في القسم 8.
+
 
 ---
 
@@ -173,46 +175,44 @@ docs(frontend): clarify ownership matrix
 
 ---
 
-## 8. استكشاف الأخطاء: فشل `git push`
+## 8. ملاحظة: فشل رفع مؤقت (تم حله)
 
-### العَرَض
+أثناء الإعداد الأول فشل `git push` بالخطأ:
 
 ```text
 fatal: unable to access 'https://github.com/user-hasan/tarawa.git/':
 Failed to connect to github.com port 443 ... Couldn't connect to server
 ```
 
-مع تفعيل `GIT_CURL_VERBOSE=1`:
+مع `GIT_CURL_VERBOSE=1`:
 
 ```text
-Trying 140.82.121.4:443...
 connect to 140.82.121.4 port 443 failed: Bad access
 ```
 
-### التشخيص
+**النتيجة:** عند إعادة المحاولة نجح الرفع دون أي تغيير في جدار الحماية أو بيانات الاعتماد. كان الحجب مؤقتًا في اتصال `git-remote-https.exe`.
 
-- `curl https://github.com` و`gh api` يعملان، بينما `git-remote-https.exe` يفشل فورًا بـ `Bad access`.
-- السبب الأرجح: جدار حماية/برنامج حماية يمنع `git-remote-https.exe` من الاتصال الصادر، وليس مشكلة في الشبكة أو بيانات الاعتماد.
-- SSH متاح شبكيًا لكن لا يوجد مفتاح SSH على الجهاز (`Permission denied (publickey)`).
+**الحالة الحالية:**
 
-### الحلول المقترحة (بالترتيب)
+- `main` المحلي و`origin/main` على نفس الـ commit.
+- المستودع خاص والفرع الافتراضي `main`.
+- الـ Issues والـ Labels أُنشئت عبر GitHub API.
 
-1. **السماح لـ Git في جدار الحماية** (يتطلب صلاحية مدير):
-   - السماح لـ `C:\Program Files\Git\mingw64\libexec\git-core\git-remote-https.exe` بالاتصال الصادر على المنفذ 443.
-2. **استخدام SSH بدل HTTPS**:
+**إن تكرر الخطأ لاحقًا:**
+
+1. أعد المحاولة أولًا (قد يكون مؤقتًا).
+2. اسمح لـ `C:\Program Files\Git\mingw64\libexec\git-core\git-remote-https.exe` في جدار الحماية.
+3. استخدم SSH بدل HTTPS عند الحاجة:
    ```powershell
    ssh-keygen -t ed25519 -C "has7749an@gmail.com"
    gh ssh-key add "$HOME\.ssh\id_ed25519.pub" --title "TARAWA workstation"
    git remote set-url origin git@github.com:user-hasan/tarawa.git
    git push -u origin main
    ```
-   إن كان المنفذ 22 محظورًا، استخدم `ssh.github.com:443`.
-3. **إعادة المحاولة لاحقًا** إذا كان الحظر مؤقتًا (VPN/برنامج حماية).
-4. **التحقق من الحالة**:
+4. تحقق بالحالة:
    ```powershell
    git ls-remote origin
    gh repo view user-hasan/tarawa --json defaultBranchRef
    ```
 
-> الـ Issues والـ Labels تُنشأ عبر GitHub API ولا تعتمد على `git push`، لذلك يمكن إدارتها حتى لو تعذّر رفع الكود مؤقتًا.
 
