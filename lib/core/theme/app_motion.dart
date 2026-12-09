@@ -16,6 +16,10 @@ class AppMotion {
   static const Duration page = Duration(milliseconds: 260);
   static const Duration counter = Duration(milliseconds: 600);
 
+  // Tooltip timing.
+  static const Duration tooltipWait = Duration(milliseconds: 500);
+  static const Duration tooltipShow = Duration(seconds: 2);
+
   // Curves.
   static const Curve standard = Curves.easeOutCubic;
   static const Curve emphasized = Curves.easeOutCubic;

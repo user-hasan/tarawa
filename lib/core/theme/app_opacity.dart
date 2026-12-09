@@ -19,6 +19,12 @@ class AppOpacity {
   /// Standard state overlay for hover and focus.
   static const double overlay = 0.12;
 
+  /// Stronger overlay for pressed controls.
+  ///
+  /// Kept as a named token so component themes never multiply [overlay] by a
+  /// magic factor.
+  static const double overlayStrong = 0.18;
+
   /// Very light state overlay used on coloured surfaces.
   static const double subtleOverlay = 0.06;
 

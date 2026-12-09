@@ -29,6 +29,19 @@ class AppSizes {
   static const double blurSoft = 12;
   static const double blurStrong = 18;
 
+  // Component geometry owned by the theme layer (TAR-01.2).
+  //
+  // These values describe the TARAWA component language rather than a single
+  // widget, so they are shared by the theme and by the component tests.
+  static const double navBarHeight = 72;
+  static const double dialogMaxWidth = 480;
+  static const double dragHandleWidth = 36;
+  static const double dragHandleHeight = 4;
+  static const double progressHeight = 6;
+  static const double sliderTrackHeight = 6;
+  static const double sliderThumbRadius = 10;
+  static const double sliderOverlayRadius = 20;
+
   // Content and shell widths.
   static const double contentMax = 1280;
   static const double contentMaxNarrow = 960;
