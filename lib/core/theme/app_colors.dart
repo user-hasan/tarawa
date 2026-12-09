@@ -14,6 +14,9 @@ class AppColors {
   static const Color primaryDark = Color(0xFF124029);
   static const Color primaryLight = Color(0xFFE6F0EA);
 
+  /// Mint accent used by the extended visual system (TAR-01.1).
+  static const Color mint = Color(0xFFDDF4E8);
+
   static const Color secondary = Color(0xFF4CAF50);
   static const Color secondaryLight = Color(0xFFE8F5E9);
 
@@ -46,4 +49,58 @@ class AppColors {
 
   // Fully transparent, used to disable Material 3 surface tinting.
   static const Color transparent = Color(0x00000000);
+
+  // ---------------------------------------------------------------------------
+  // Extended visual system (TAR-01.1).
+  //
+  // Every token below is additive: none of the TAR-01 values above were changed
+  // or renamed. New tokens are opt-in and are not applied globally by the theme.
+  // ---------------------------------------------------------------------------
+
+  /// Cool canvas background introduced for TAR-02 screens only.
+  ///
+  /// The TAR-01 [background] stays the global scaffold color until the user
+  /// approves a visual review of this token.
+  static const Color canvas = Color(0xFFF5F8F4);
+
+  /// Water accent used by charts, icons and water-quality indicators.
+  ///
+  /// Contrast ratio on white is `3.79:1`, which is valid for large text and UI
+  /// graphics but **not** for body text. Use [waterDark] for text.
+  static const Color water = Color(0xFF2F8F9D);
+
+  /// Accessible water tone for text and small labels.
+  ///
+  /// Contrast ratio: `5.81:1` on white and `5.17:1` on [waterLight].
+  static const Color waterDark = Color(0xFF1F6F7A);
+
+  /// Soft water background for chips, gauges and washes.
+  static const Color waterLight = Color(0xFFE4F5F4);
+
+  /// Fully transparent white used as the end stop of glass sheens.
+  static const Color transparentWhite = Color(0x00FFFFFF);
+
+  // Frosted-glass building blocks. Alpha is embedded so widgets stay simple;
+  // mirroring opacity values live in `AppOpacity`.
+  static const Color glassTint = Color(0x8CFFFFFF);
+  static const Color glassTintStrong = Color(0xB8FFFFFF);
+  static const Color glassBorder = Color(0x99FFFFFF);
+  static const Color glassHighlight = Color(0x66FFFFFF);
+
+  // Shadow tones used by `AppShadows`.
+  static const Color shadowSoft = Color(0x0F000000);
+  static const Color shadowMedium = Color(0x1A000000);
+  static const Color shadowAmbient = Color(0x14124029);
+  static const Color shadowHighlight = Color(0xB3FFFFFF);
+
+  /// Soft green glow used sparingly behind hero surfaces.
+  static const Color glow = Color(0x3D1B5E3A);
+
+  // Chart palette. Kept separate from status colors so charts can evolve
+  // without changing semantic status meanings.
+  static const Color chartPrimary = primary;
+  static const Color chartSecondary = water;
+  static const Color chartAccent = primaryDark;
+  static const Color chartGrid = border;
+  static const Color chartTrack = primaryLight;
 }

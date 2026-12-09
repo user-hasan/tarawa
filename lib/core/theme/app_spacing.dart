@@ -19,6 +19,10 @@ class AppSpacing {
 }
 
 /// Central corner-radius scale.
+///
+/// The original TAR-01 values are unchanged. Semantic aliases and two extra
+/// steps (`xxl`, `xxxl`) were added by TAR-01.1 so new surfaces can express
+/// intent instead of repeating raw numbers.
 class AppRadius {
   const AppRadius._();
 
@@ -26,5 +30,16 @@ class AppRadius {
   static const double md = 12;
   static const double lg = 16;
   static const double xl = 24;
+  static const double xxl = 28;
+  static const double xxxl = 32;
   static const double pill = 999;
+
+  // Semantic aliases (TAR-01.1).
+  static const double field = md;
+  static const double button = md;
+  static const double card = lg;
+  static const double panel = lg;
+  static const double glass = xl;
+  static const double sheet = xl;
+  static const double hero = xxl;
 }

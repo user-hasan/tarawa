@@ -1,0 +1,43 @@
+/// Shared size tokens for TARAWA (TAR-01.1).
+///
+/// Icons, controls, blur radii and layout widths were previously written as
+/// raw numbers. Keeping them here prevents drift between screens.
+class AppSizes {
+  const AppSizes._();
+
+  // Icons.
+  static const double iconXs = 14;
+  static const double iconSm = 16;
+  static const double iconMd = 20;
+  static const double iconLg = 22;
+  static const double iconXl = 24;
+  static const double iconXxl = 28;
+  static const double iconHuge = 32;
+  static const double iconDisplay = 40;
+
+  // Control heights.
+  static const double controlXs = 32;
+  static const double controlSm = 36;
+  static const double controlMd = 44;
+  static const double controlLg = 48;
+  static const double controlXl = 56;
+
+  /// Minimum accessible touch target (UI plan §7.2).
+  static const double touchTarget = 48;
+
+  // Frosted-glass blur radii. `blurStrong` is reserved for exceptional cases.
+  static const double blurSoft = 12;
+  static const double blurStrong = 18;
+
+  // Content and shell widths.
+  static const double contentMax = 1280;
+  static const double contentMaxNarrow = 960;
+  static const double sidebarWidth = 264;
+  static const double railWidth = 88;
+
+  // Avatars and badges.
+  static const double avatarSm = 32;
+  static const double avatarMd = 40;
+  static const double avatarLg = 48;
+  static const double avatarHero = 56;
+}
