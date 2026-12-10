@@ -118,7 +118,10 @@ class AppNavigation {
         return null;
       }),
       splashBorderRadius: BorderRadius.circular(AppRadius.sm),
-      indicatorAnimation: TabIndicatorAnimation.elastic,
+      // `elastic` overshoots the indicator and cannot be disabled through
+      // MediaQuery in a static theme. `linear` is the simplest supported
+      // behaviour, so the bounce is removed globally (TAR-01.3).
+      indicatorAnimation: TabIndicatorAnimation.linear,
     );
   }
 }

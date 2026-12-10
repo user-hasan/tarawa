@@ -175,9 +175,16 @@ class AppForms {
           }
           return null;
         }),
-        side: const WidgetStatePropertyAll<BorderSide>(
-          BorderSide(color: AppColors.border),
-        ),
+        side: WidgetStateProperty.resolveWith<BorderSide?>((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return const BorderSide(color: AppColors.disabled);
+          }
+          if (states.contains(WidgetState.selected)) {
+            return const BorderSide(color: AppColors.primary);
+          }
+          // Non-text control outline: `border` is only 1.32:1 on white.
+          return const BorderSide(color: AppColors.controlBorder);
+        }),
         textStyle: const WidgetStatePropertyAll<TextStyle>(
           AppTextStyles.labelLarge,
         ),
@@ -194,7 +201,7 @@ class AppForms {
       backgroundColor: AppColors.surface,
       selectedColor: AppColors.primaryLight,
       disabledColor: AppColors.surfaceAlt,
-      side: const BorderSide(color: AppColors.border),
+      side: const BorderSide(color: AppColors.controlBorder),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(Radius.circular(AppRadius.pill)),
       ),

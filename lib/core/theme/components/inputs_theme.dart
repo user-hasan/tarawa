@@ -47,11 +47,11 @@ class AppInputs {
       iconColor: AppColors.textSecondary,
       border: const OutlineInputBorder(
         borderRadius: _fieldRadius,
-        borderSide: BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: AppColors.controlBorder),
       ),
       enabledBorder: const OutlineInputBorder(
         borderRadius: _fieldRadius,
-        borderSide: BorderSide(color: AppColors.border),
+        borderSide: BorderSide(color: AppColors.controlBorder),
       ),
       focusedBorder: const OutlineInputBorder(
         borderRadius: _fieldRadius,

@@ -48,6 +48,7 @@ void main() {
       expect(AppColors.textPrimary, const Color(0xFF263238));
       expect(AppColors.textSecondary, const Color(0xFF6B7280));
       expect(AppColors.border, const Color(0xFFE4E0D6));
+      expect(AppColors.controlBorder, AppColors.textSecondary);
       expect(AppColors.disabled, const Color(0xFFBDBDBD));
       expect(AppColors.success, const Color(0xFF2E7D32));
       expect(AppColors.warning, const Color(0xFFEF6C00));
@@ -290,6 +291,22 @@ void main() {
     test('blur radii follow the approved limits', () {
       expect(AppSizes.blurSoft, 12);
       expect(AppSizes.blurStrong, 18);
+    });
+
+    test('reusable widget geometry is centralised', () {
+      // TAR-01.3 components read these instead of hardcoding numbers.
+      expect(AppSizes.progressStroke, 8);
+      expect(AppSizes.progressRingSize, 96);
+      expect(AppSizes.gaugeStroke, 12);
+      expect(AppSizes.gaugeSize, 160);
+      expect(AppSizes.gaugeAspect, inInclusiveRange(0.5, 0.7));
+      expect(AppSizes.sparklineHeight, 56);
+      expect(AppSizes.barChartHeight, 96);
+      expect(AppSizes.barMinHeight, lessThan(AppSizes.barChartHeight));
+      expect(AppSizes.barGap, 4);
+      expect(AppSizes.spinnerStroke, 2);
+      expect(AppSizes.chartStroke, 2);
+      expect(AppSizes.statusDot, 8);
     });
 
     test('content and shell widths are defined', () {

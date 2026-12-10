@@ -31,6 +31,16 @@ class AppColors {
   static const Color border = Color(0xFFE4E0D6);
   static const Color disabled = Color(0xFFBDBDBD);
 
+  /// Semantic outline for interactive controls (TAR-01.3).
+  ///
+  /// The decorative [border] token is only `1.24–1.32:1` on the app surfaces,
+  /// which is below the WCAG 1.4.11 floor of `3:1` for non-text UI. Control
+  /// outlines (text fields, chips, segmented buttons) use this alias instead.
+  ///
+  /// No new colour value is introduced: it aliases [textSecondary], which
+  /// measures `4.83:1` on [surface] and `4.56:1` on [background].
+  static const Color controlBorder = textSecondary;
+
   // Status colors.
   static const Color success = Color(0xFF2E7D32);
   static const Color warning = Color(0xFFEF6C00);

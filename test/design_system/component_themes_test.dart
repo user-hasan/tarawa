@@ -230,7 +230,10 @@ void main() {
 
       final OutlineInputBorder enabled =
           input.enabledBorder! as OutlineInputBorder;
-      expect(enabled.borderSide, const BorderSide(color: AppColors.border));
+      expect(
+        enabled.borderSide,
+        const BorderSide(color: AppColors.controlBorder),
+      );
 
       final OutlineInputBorder focused =
           input.focusedBorder! as OutlineInputBorder;
@@ -281,14 +284,20 @@ void main() {
   });
 
   group('Cards', () {
-    test('elevated theme is restrained and keeps the card radius', () {
-      final CardThemeData elevated = AppCardTheme.elevated;
-      expect(elevated.elevation, 2);
-      expect(elevated.color, AppColors.surface);
+    test('registered card theme stays flat and leaves shadows to AppShadows', () {
+      // Decision: elevated surfaces are expressed by `AppCardStyles.elevated`
+      // (a BoxShadow from AppShadows). Material's CardThemeData cannot render
+      // that shadow, so no `AppCardTheme.elevated` path is exposed and the only
+      // registered card theme stays at elevation 0.
+      final CardThemeData card = theme.cardTheme;
+      expect(card.elevation, 0);
+      expect(card.shadowColor, isNull);
+      expect(card.color, AppColors.surface);
       expect(
-        (elevated.shape! as RoundedRectangleBorder).borderRadius,
+        (card.shape! as RoundedRectangleBorder).borderRadius,
         BorderRadius.circular(AppRadius.card),
       );
+      expect(AppCardStyles.elevated.decoration.boxShadow, AppShadows.md);
     });
 
     test('standard style matches the flat TAR-01 card', () {
@@ -550,7 +559,7 @@ void main() {
       final ChipThemeData chip = theme.chipTheme;
       expect(chip.backgroundColor, AppColors.surface);
       expect(chip.selectedColor, AppColors.primaryLight);
-      expect(chip.side, const BorderSide(color: AppColors.border));
+      expect(chip.side, const BorderSide(color: AppColors.controlBorder));
       expect(chip.elevation, 0);
     });
   });

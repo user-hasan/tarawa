@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_colors.dart';
+import '../app_gradients.dart';
 import '../app_opacity.dart';
 import '../app_shadows.dart';
 import '../app_sizes.dart';
@@ -38,19 +39,13 @@ class AppCardTheme {
     );
   }
 
-  /// Elevated card for floating content. Still restrained (elevation 2).
-  static CardThemeData get elevated {
-    final AppCardStyle style = AppCardStyles.elevated;
-    return CardThemeData(
-      color: style.decoration.color,
-      surfaceTintColor: AppColors.transparent,
-      shadowColor: AppColors.shadowMedium,
-      elevation: 2,
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: style.borderRadius),
-    );
-  }
+  // There is deliberately no `elevated` [CardThemeData].
+  //
+  // Material's [Card] renders elevation through `shadowColor`/`elevation`,
+  // which cannot express the [AppShadows] tokens. Exposing a second card theme
+  // would create a shadow path that drifts from [AppCardStyles.elevated].
+  // Elevated surfaces therefore use `AppCard(elevated: true)`; the registered
+  // `cardTheme` stays flat and shadow-free.
 }
 
 /// Decoration preset for a TARAWA surface.
@@ -88,7 +83,7 @@ class AppCardStyle {
   }
 }
 
-/// The five approved card styles.
+/// The six approved card styles.
 class AppCardStyles {
   const AppCardStyles._();
 
@@ -144,5 +139,18 @@ class AppCardStyles {
     ),
     padding: const EdgeInsets.all(AppSpacing.lg),
     isInteractive: true,
+  );
+
+  /// Deep brand gradient used by at most one hero card per screen.
+  ///
+  /// The gradient and the glow both come from shared tokens, so the hero card
+  /// never hardcodes a colour or a shadow.
+  static final AppCardStyle hero = AppCardStyle(
+    decoration: BoxDecoration(
+      gradient: AppGradients.hero,
+      borderRadius: BorderRadius.circular(AppRadius.hero),
+      boxShadow: AppShadows.glow,
+    ),
+    padding: const EdgeInsets.all(AppSpacing.xl),
   );
 }

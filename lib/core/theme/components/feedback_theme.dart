@@ -75,7 +75,10 @@ class AppFeedback {
   }
 
   /// Background for a semantic status indicator.
-  static Color statusBackground(AppStatus status) {
+  ///
+  /// A `null` status represents an unknown reading and maps to the neutral
+  /// alternative surface.
+  static Color statusBackground(AppStatus? status) {
     switch (status) {
       case AppStatus.success:
         return AppColors.successLight;
@@ -85,6 +88,8 @@ class AppFeedback {
         return AppColors.dangerLight;
       case AppStatus.info:
         return AppColors.infoLight;
+      case null:
+        return AppColors.surfaceAlt;
     }
   }
 
@@ -92,7 +97,8 @@ class AppFeedback {
   ///
   /// Warning uses [AppColors.textPrimary] because the orange token does not
   /// reach 4.5:1 on its soft background; the icon still carries the meaning.
-  static Color statusForeground(AppStatus status) {
+  /// A `null` status maps to [AppColors.textSecondary].
+  static Color statusForeground(AppStatus? status) {
     switch (status) {
       case AppStatus.success:
         return AppColors.success;
@@ -102,6 +108,8 @@ class AppFeedback {
         return AppColors.danger;
       case AppStatus.info:
         return AppColors.info;
+      case null:
+        return AppColors.textSecondary;
     }
   }
 }

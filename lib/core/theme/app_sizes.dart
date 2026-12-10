@@ -42,6 +42,21 @@ class AppSizes {
   static const double sliderThumbRadius = 10;
   static const double sliderOverlayRadius = 20;
 
+  // Reusable widget geometry (TAR-01.3).
+  static const double progressStroke = 8;
+  static const double progressRingSize = 96;
+  static const double gaugeStroke = 12;
+  static const double gaugeSize = 160;
+  static const double gaugeAspect = 0.62;
+  static const double sparklineHeight = 56;
+  static const double barChartHeight = 96;
+  static const double barMinHeight = 4;
+  static const double barGap = 4;
+  static const double loadingIndicatorSize = 20;
+  static const double spinnerStroke = 2;
+  static const double chartStroke = 2;
+  static const double statusDot = 8;
+
   // Content and shell widths.
   static const double contentMax = 1280;
   static const double contentMaxNarrow = 960;
