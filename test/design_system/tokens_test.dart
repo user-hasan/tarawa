@@ -189,6 +189,10 @@ void main() {
       expect(AppOpacity.glassBorder, 0.60);
       expect(AppOpacity.glassHighlight, 0.40);
       expect(AppOpacity.scrim, 0.32);
+      // The glass drawer samples its backdrop blur through a lighter
+      // barrier than the standard scrim so the panel stays bright.
+      expect(AppOpacity.drawerScrim, 0.18);
+      expect(AppOpacity.drawerScrim, lessThan(AppOpacity.scrim));
       expect(AppOpacity.chartFill, 0.16);
       expect(AppOpacity.chartFillFade, 0.0);
       expect(AppOpacity.glassFillStrong, greaterThan(AppOpacity.glassFill));

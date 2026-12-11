@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:tarawa/features/login/login_page.dart';
+import 'package:tarawa/features/shell/app_shell.dart';
+import 'package:tarawa/main.dart';
+import 'package:tarawa/routes/app_routes.dart';
+import 'package:tarawa/routes/demo_session.dart';
+import 'package:tarawa/routes/not_found_page.dart';
+import 'package:tarawa/routes/placeholder_page.dart';
+import 'package:tarawa/routes/route_guard.dart';
+
+/// Pumps the real app at a phone-sized surface with the given session.
+Future<void> pumpApp(
+  WidgetTester tester, {
+  required DemoSession session,
+  Size size = const Size(360, 800),
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(TarawaApp(session: session));
+  await tester.pumpAndSettle();
+}
+
+NavigatorState navigatorOf(WidgetTester tester) {
+  return tester.state<NavigatorState>(find.byType(Navigator).first);
+}
+
+void main() {
+  setUpAll(() async {
+    await initializeDateFormatting('ar');
+    await initializeDateFormatting('en');
+  });
+
+  group('RouteGuard policy', () {
+    test('signed-out sessions are redirected to login', () {
+      final DemoSession session = DemoSession();
+      expect(RouteGuard.resolve('/dashboard', session), '/login');
+      expect(RouteGuard.resolve('/farmers/42', session), '/login');
+      expect(RouteGuard.resolve('/login', session), '/login');
+      expect(RouteGuard.isProtected('/users'), isTrue);
+      expect(RouteGuard.isPublic('/login'), isTrue);
+    });
+
+    test('signed-in sessions pass through and leave login', () {
+      final DemoSession session = DemoSession(signedIn: true);
+      expect(RouteGuard.resolve('/farms', session), '/farms');
+      expect(RouteGuard.resolve('/unknown', session), '/unknown');
+      expect(RouteGuard.resolve('/login', session), '/dashboard');
+    });
+  });
+
+  group('parseAppRoute', () {
+    test('parses sections and detail ids', () {
+      expect(parseAppRoute('/farmers').isKnown, isTrue);
+      expect(parseAppRoute('/farmers').id, isNull);
+
+      final ParsedAppRoute detail = parseAppRoute('/farmers/42');
+      expect(detail.isKnown, isTrue);
+      expect(detail.id, '42');
+      expect(detail.sectionPath, '/farmers');
+
+      expect(parseAppRoute('/water-sources/7').id, '7');
+    });
+
+    test('rejects unknown and malformed paths', () {
+      expect(parseAppRoute('/nope').isKnown, isFalse);
+      expect(parseAppRoute('/reports/1').isKnown, isFalse);
+      expect(parseAppRoute('/farmers/1/extra').isKnown, isFalse);
+      expect(parseAppRoute('/login/extra').isKnown, isFalse);
+      expect(parseAppRoute('/').isKnown, isFalse);
+    });
+  });
+
+  testWidgets('signed-out start lands on login, never the dashboard', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester, session: DemoSession());
+
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.byType(PlaceholderPage), findsNothing);
+    expect(find.byType(AppShell), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('guard blocks deep links while signed out', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester, session: DemoSession());
+
+    navigatorOf(tester).pushNamed('/users');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.byType(PlaceholderPage), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('demo login opens the dashboard inside the shell', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester, session: DemoSession());
+
+    await tester.tap(find.text('الدخول كمستخدم تجريبي'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginPage), findsNothing);
+    expect(find.byType(AppShell), findsOneWidget);
+    expect(find.text('/dashboard'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('signed-in session can open protected routes directly', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester, session: DemoSession(signedIn: true));
+
+    navigatorOf(tester).pushNamed('/water-tests/9');
+    await tester.pumpAndSettle();
+
+    expect(find.text('/water-tests/9'), findsOneWidget);
+    expect(find.text('معرّف تجريبي: 9'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('detail opens from a section and back returns to it', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester, session: DemoSession(signedIn: true));
+
+    navigatorOf(tester).pushNamed('/farmers');
+    await tester.pumpAndSettle();
+    expect(find.text('/farmers'), findsOneWidget);
+
+    await tester.tap(find.text('فتح صفحة تفاصيل تجريبية'));
+    await tester.pumpAndSettle();
+    expect(find.text('/farmers/demo-1'), findsOneWidget);
+    expect(navigatorOf(tester).canPop(), isTrue);
+
+    await tester.tap(find.text('العودة'));
+    await tester.pumpAndSettle();
+    expect(find.text('/farmers'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('unknown routes show NotFound and can go home', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester, session: DemoSession(signedIn: true));
+
+    navigatorOf(tester).pushNamed('/does-not-exist');
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotFoundPage), findsOneWidget);
+    expect(find.text('الصفحة غير موجودة'), findsOneWidget);
+
+    await tester.tap(find.text('الذهاب إلى الرئيسية').first);
+    await tester.pumpAndSettle();
+    expect(find.text('/dashboard'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('every registered section route resolves', (
+    WidgetTester tester,
+  ) async {
+    await pumpApp(tester, session: DemoSession(signedIn: true));
+
+    for (final AppDestination destination in appDestinations) {
+      navigatorOf(tester).pushNamed(destination.path);
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(PlaceholderPage),
+        findsOneWidget,
+        reason: destination.path,
+      );
+      expect(find.text(destination.path), findsOneWidget);
+      navigatorOf(tester).pop();
+      await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('logout from the user menu returns to login', (
+    WidgetTester tester,
+  ) async {
+    final DemoSession session = DemoSession(signedIn: true);
+    await pumpApp(tester, session: session);
+
+    await tester.tap(find.byType(CircleAvatar).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تسجيل الخروج').last);
+    await tester.pumpAndSettle();
+
+    expect(session.isSignedIn, isFalse);
+    expect(find.byType(LoginPage), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}
