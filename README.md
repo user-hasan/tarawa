@@ -55,10 +55,10 @@ The project is currently **frontend-first**. Its purpose at this stage is to des
 
 **What TARAWA is today:**
 
-- A documented Flutter prototype plan with a defined visual identity.
-- A modular, feature-based repository structure.
-- A GitHub backlog of 26 tasks with acceptance criteria.
-- An asset organization system ready for real branding, icons, and illustrations.
+- A Flutter application with an implemented TARAWA design system, responsive app shell, and navigation.
+- A demo login entry screen and placeholder routes for modules whose feature workflows are not yet implemented.
+- A modular, feature-based repository structure and a GitHub backlog with scoped tasks and acceptance criteria.
+- An organized asset system for branding, icons, and illustrations.
 
 **What TARAWA is not yet:**
 
@@ -118,11 +118,11 @@ The current prototype focuses on the **user experience and system structure** re
 
 ## Main System Modules
 
-All modules below are **planned**. The repository currently contains the project structure, documentation, and task backlog; feature screens are not implemented yet.
+The application shell, responsive navigation, and demo login entry are implemented. The domain workflows listed below remain planned or are still under development; a navigable placeholder does not mean that a module's full feature screens or data operations are complete.
 
 | Module | Purpose | Planned phase |
 |---|---|---|
-| **Authentication** | Demo login, session state, and access to the application shell. | Phase 1 |
+| **Authentication** | Demo login entry is present; real authentication and session security are not implemented. | Phase 1 |
 | **Dashboard** | Summary indicators, water-quality overview, recent alerts, and activity. | Phase 1 |
 | **Farmers** | Manage farmer profiles, contact details, and linked farms. | Phase 2 |
 | **Farms** | Manage farm records, owners, regions, areas, and linked crops. | Phase 2 |
@@ -161,7 +161,7 @@ The prototype focuses on four field indicators that are practical to record duri
 | **Language** | Dart 3.13.x | Continue with null-safe Dart |
 | **Framework** | Flutter 3.47.x | Stable Flutter channel |
 | **UI system** | Material 3, custom theme tokens | Unified TARAWA design system |
-| **State management** | Built-in `ChangeNotifier` / `InheritedNotifier` approach (planned) | No external state package unless justified |
+| **State management** | App shell state is implemented; shared domain `AppStore` / `AppScope` is planned for TAR-03 | No external state package unless justified |
 | **Data** | Mock data and in-memory repositories | SQLite (e.g., `sqflite` or `drift`) |
 | **Backend** | None | REST API with authentication |
 | **IoT** | None | Sensor ingestion via MQTT or HTTP |
@@ -183,16 +183,16 @@ The prototype focuses on four field indicators that are practical to record duri
 | GitHub issues and labels | ✅ 26 issues and 28 project labels |
 | Asset directory structure | ✅ Created and documented |
 | Project banner | ✅ Added at `assets/images/branding/tarawa_banner.webp` |
-| Design system and theme | ⏳ Planned — TAR-01 |
-| App shell and navigation | ⏳ Planned — TAR-02 |
-| Domain models and mock store | ⏳ Planned — TAR-03 |
-| Authentication UI | ⏳ Planned — TAR-04 |
+| Design system and theme | ✅ Completed and merged — TAR-01 |
+| App shell and responsive navigation | ✅ Completed and merged — TAR-02 |
+| Domain models, mock data, and in-memory repositories | ⏭️ Next — TAR-03 |
+| Authentication UI | ⏳ Planned — TAR-04 (current login is demo-only) |
 | Dashboard | ⏳ Planned — TAR-05 |
 | Feature screens | ⏳ Planned — Phases 2–4 |
 | Backend / database / IoT / AI | ❌ Outside the current scope |
-| `lib/main.dart` | Default Flutter counter template |
+| `lib/main.dart` | TARAWA application entry point; the default Flutter counter template has been replaced |
 
-**Summary:** planning, repository setup, documentation, and asset organization are in place. UI implementation has not started. The current `main.dart` is still the default Flutter template and will be replaced during Phase 1.
+**Summary:** TAR-01 (design system and theme) and TAR-02 (app shell and responsive navigation) are completed and merged into `main`. TAR-03 (domain models, synthetic mock data, in-memory repositories, and shared in-memory state) is the next planned implementation milestone. The login screen is a demo entry only. Full domain workflows, persistent storage, backend services, IoT, and AI are not implemented.
 
 ---
 
@@ -227,7 +227,7 @@ TARAWA follows a **feature-first** architecture with clear layers. The goal is t
                        │ reads / dispatches
 ┌──────────────────────▼───────────────────────┐
 │ Application state                            │
-│ AppStore (ChangeNotifier) · AppScope         │
+│ Planned for TAR-03: AppStore · AppScope      │
 └──────────────────────┬───────────────────────┘
                        │ calls contracts
 ┌──────────────────────▼───────────────────────┐
@@ -305,6 +305,8 @@ tarawa/
 │   │   ├── models/
 │   │   └── repositories/
 │   ├── features/
+│   │   ├── login/                             # Demo login entry screen
+│   │   ├── shell/                             # App shell and responsive navigation
 │   │   ├── alerts/
 │   │   ├── auth/
 │   │   ├── crops/
@@ -341,14 +343,15 @@ tarawa/
 
 | Phase | Focus | Status |
 |---|---|---|
-| **Phase 0** | Planning, documentation, GitHub issues, asset structure | ✅ Mostly complete (banner pending) |
-| **Phase 1** | Design system, app shell, navigation, models/mock store, authentication, dashboard | ⏳ Next |
+| **Phase 0** | Planning, documentation, GitHub issues, asset structure, and project branding | ✅ Completed |
+| **Phase 1A** | Design system, theme, app shell, and responsive navigation (TAR-01 / TAR-02) | ✅ Completed and merged |
+| **Phase 1B** | Domain models, synthetic mock data, in-memory repositories, and shared state (TAR-03) | ⏭️ Next |
 | **Phase 2** | Farmers, farms, crops | Planned |
 | **Phase 3** | Water sources, water tests, laboratory results | Planned |
 | **Phase 4** | Alerts, reports, users, settings | Planned |
 | **Phase 5** | Integration, responsive QA, `flutter analyze`, bug fixes | Planned |
 
-Phase 1 must be completed before feature screens begin, because every module depends on the shared theme, navigation, models, and state layer.
+The remaining Phase 1 work establishes the domain models and shared in-memory state before full feature workflows are built. The design system, app shell, and navigation foundations are already in place.
 
 ---
 
@@ -515,7 +518,6 @@ Repository labels include `type:*`, `area:*`, `phase:*`, `priority:*`, `needs:le
 - Mock data resets when the application restarts.
 - Water-quality ranges are illustrative and not scientifically certified.
 - The application does not replace laboratory testing or official guidance.
-- `lib/main.dart` is still the default Flutter template.
 - Only Android is configured; tablet, desktop, and web layouts are not yet validated.
 - Arabic/English localization and full RTL behavior are not finalized.
 - No production performance, security, or accessibility audit has been performed.
