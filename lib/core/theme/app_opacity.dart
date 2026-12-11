@@ -37,6 +37,14 @@ class AppOpacity {
   /// Modal barrier behind dialogs and sheets.
   static const double scrim = 0.32;
 
+  /// Lighter barrier behind the phone glass drawer.
+  ///
+  /// The drawer is a frosted-glass panel: its backdrop blur samples the page
+  /// *through* this barrier, so the standard [scrim] would turn the glass
+  /// grey. A lighter barrier keeps the blur bright while still dimming the
+  /// page enough to read as modal.
+  static const double drawerScrim = 0.18;
+
   /// Default frosted-glass fill.
   static const double glassFill = 0.55;
 

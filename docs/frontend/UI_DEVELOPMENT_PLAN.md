@@ -121,7 +121,7 @@ lib/
 │   ├── utils/              # validators, formatters, date_utils, responsive
 │   └── widgets/            # مكوّنات أساسية عامة (AppButton, AppCard, ...)
 ├── shared/
-│   ├── layouts/            # AppShell, Sidebar, TopBar, BottomNav
+│   ├── layouts/            # AppShell, Sidebar, TopBar, BottomNav (هيكل مخطط أصلي — انظر ملاحظة التنفيذ)
 │   ├── components/         # مكوّنات مشتركة بين أكثر من Feature
 │   └── mock_data/          # seed data فقط (بدون Widgets)
 ├── features/
@@ -145,6 +145,8 @@ lib/
 └── main.dart               # يبقى نقطة الدخول فقط (يعدّله قائد المشروع)
 ```
 
+> **ملاحظة تنفيذية — TAR-02 (2026-12-11):** الـ App Shell منفّذٌ وموحّد في `lib/features/shell/app_shell.dart` (مع `app_logo.dart`) بدل مسار `shared/layouts/` المخطط، وصفحة الدخول التجريبية في `lib/features/login/login_page.dart`. القراران معتمدان من قائد المشروع؛ لا إعادة هيكلة في هذه المرحلة.
+
 ### قواعد الاعتماديات
 
 - `features/*` تعتمد على `core/` و`shared/` — وليس العكس.
@@ -152,7 +154,7 @@ lib/
 - `shared/` لا يعتمد على Feature محددة.
 - Feature لا تستورد شاشات أو Widgets من Feature أخرى؛ المشاركة تكون عبر `shared/components` أو `core/widgets`.
 - طبقة `data/` لا تستورد أي Widget.
-- `main.dart` و`routes/` و`core/theme/` و`shared/` مملوكة لقائد المشروع.
+- `main.dart` و`routes/` و`core/theme/` و`shared/` و`features/shell/` و`features/login/` مملوكة لقائد المشروع.
 
 ---
 
@@ -226,13 +228,14 @@ abstract class FarmerRepository {
 
 | النطاق | العرض | التنقل |
 |---|---|---|
-| Compact | `< 600` | Bottom Navigation (5 عناصر) + Drawer لباقي الوحدات |
-| Medium | `600 – 1023` | Navigation Rail موسّع + Top Bar |
+| Compact | `< 600` | شريط سفلي عائم (5 عناصر) + Drawer زجاجي مقوّس لباقي الوحدات |
+| Medium | `600 – 1023` | Navigation Rail + Top Bar (أيقونات فقط عند 600–839، وموسّع بالتسميات ابتداءً من 840px) |
 | Expanded | `≥ 1024` | Sidebar ثابت + Top Bar + منطقة محتوى |
 
 ### 7.2 قواعد
 
 - لا Overflow في أي شاشة عند `360`, `768`, `1280`.
+- تحقق TAR-02 البصري يدويًا عند المقاسات الثلاثة وقُبل من قائد المشروع؛ لا توجد لقطات رسمية محفوظة في المستودع لهذه المرحلة.
 - الشبكات تتحول من 1 → 2 → 3/4 أعمدة حسب العرض.
 - الجداول تتحول إلى قائمة بطاقات على الهاتف.
 - الأزرار لا تقل عن 48×48px، والنصوص لا تُقص.
@@ -245,6 +248,7 @@ abstract class FarmerRepository {
 - `onGenerateRoute` أو `routes` map في `lib/routes/`.
 - المسارات الأساسية: `/login`, `/dashboard`, `/farmers`, `/farmers/:id`, `/farms`, `/farms/:id`, `/crops`, `/crops/:id`, `/water-sources`, `/water-sources/:id`, `/water-tests`, `/water-tests/:id`, `/lab-results`, `/lab-results/:id`, `/alerts`, `/alerts/:id`, `/reports`, `/users`, `/settings`.
 - حماية المسارات بجلسة تجريبية: غير المسجّل يعود إلى `/login`.
+- صفحة `/login` الحالية **تجريبية فقط** (زر دخول واحد بلا نموذج أو بيانات اعتماد) كوجهة هبوط للحارس، وليست مصادقة حقيقية؛ المصادقة الفعلية ضمن TAR-04.
 
 ---
 

@@ -154,6 +154,7 @@ Both milestones are open on GitHub. Every Issue belongs to exactly one milestone
 | **Dependencies** | 1 |
 | **Definition of completion** | Navigation works at 360 / 768 / 1280; placeholders open; `flutter analyze` is clean; PRs for 1, 2, 3 are merged. |
 | **Risks / blockers** | Route guard needs auth; use a temporary mock session until TAR-04 lands. Shared files must not be touched by feature members. |
+| **Status (2026-12-11)** | TAR-02 shell/routes/placeholders implemented and pushed on `feature/TAR-02-app-shell` (`8bb4fc2`), **awaiting merge into `main`** (not merged). `AppStore`, in-memory repositories, and seed data belong to TAR-03 and are not done. Rail labels are icon-only below 840px and extended from 840px; `/login` is a demo entry only until TAR-04. |
 
 ### Dec 10 (Thu) — Parallel feature start
 

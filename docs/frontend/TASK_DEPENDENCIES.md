@@ -130,13 +130,15 @@ A phase is complete only when **all** its tasks are merged into `main` and `flut
 
 ### Gate 1 — Foundation
 
-- [ ] TAR-01 merged.
-- [ ] TAR-02 merged.
+- [x] TAR-01 merged.
+- [ ] TAR-02 merged. (Implemented and pushed on `feature/TAR-02-app-shell` — awaiting merge; do not mark merged yet.)
 - [ ] TAR-03 merged.
 - [ ] TAR-04 merged.
 - [ ] TAR-05 merged.
 - [ ] Lead announces Phase 1 complete in the team channel.
 - [ ] Feature members may now create branches.
+
+> **TAR-02 implementation note (2026-12-11):** implemented and pushed on `feature/TAR-02-app-shell` (`8bb4fc2`), awaiting merge into `main`. Approved decisions: shell consolidated in `lib/features/shell/app_shell.dart`; `/login` is a demo entry only (no authentication) until TAR-04; Navigation Rail is icon-only at 600–839px and extended from 840px.
 
 ### Gate 2 — Core records
 

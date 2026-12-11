@@ -171,6 +171,8 @@ If an M1 Issue is at risk on Dec 12, the Lead may reduce its **demonstrated** sc
 
 **Counts:** M1 = 13, M2 = 13, total = 26. No Issue is in both. No Issue is excluded.
 
+> **Implementation status (2026-12-11):** Issue 2 (TAR-02) is implemented and pushed on branch `feature/TAR-02-app-shell` (commit `8bb4fc2`) and is **awaiting merge into `main`** — it is not merged yet. Approved implementation decisions: the shell is consolidated in `lib/features/shell/app_shell.dart`; `/login` is a demo entry only (no credential form) until TAR-04; the Navigation Rail is icon-only at 600–839px and extended from 840px; TAR-02 visual verification at 360/768/1280 was manual and accepted without stored screenshots.
+
 ---
 
 ## 6. Cross-Milestone Dependencies
