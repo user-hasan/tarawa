@@ -30,7 +30,8 @@
 | `lib/core/constants/**` | ثوابت مشتركة |
 | `lib/core/utils/**` | أدوات مشتركة (validators, formatters, responsive) |
 | `lib/core/widgets/**` | مكوّنات أساسية |
-| `lib/shared/layouts/**` | App Shell / Sidebar / TopBar / BottomNav |
+| `lib/features/shell/**` | App Shell / Sidebar / TopBar / BottomNav (TAR-02 consolidated implementation; replaces the planned `shared/layouts/` location) |
+| `lib/features/login/**` | Demo login entry page (TAR-02; real authentication in TAR-04) |
 | `lib/shared/components/**` | مكوّنات مشتركة بين Features |
 | `lib/shared/mock_data/**` | بيانات البذور الوحيدة |
 | `pubspec.yaml` / `pubspec.lock` | لا تعديل بدون موافقة القائد |

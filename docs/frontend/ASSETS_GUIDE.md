@@ -9,7 +9,7 @@
 
 تنظيم جميع الموارد البصرية (صور، أيقونات، خلفيات، رسوم توضيحية، خطوط، حركات) في هيكل واحد واضح، مع قواعد تسمية ثابتة تمنع التكرار والفوضى وتسهّل المراجعة.
 
-**الحالة الحالية:** المجلدات أُنشئت مع ملفات `.gitkeep` فقط. لا توجد صور أو أيقونات أو خطوط فعلية بعد.
+**الحالة الحالية:** توجد أصول هوية فعلية في `images/branding/` (انظر القسم 2.1). بقية المجلدات فيها ملفات `.gitkeep` فقط حتى الآن، ولا توجد خطوط فعلية بعد. فيديوهات Splash في `animations/` **ليست جزءًا من المستودع** حاليًا وهي مستبعدة عمدًا حتى قرار قائد المشروع.
 
 ---
 
@@ -32,7 +32,7 @@ assets/
 
 | المجلد | الوظيفة | أمثلة |
 |---|---|---|
-| `images/branding/` | شعار TARAWA والعلامة والنسخ الأحادية | `tarawa_logo_primary.png`, `tarawa_mark_mono.png` |
+| `images/branding/` | شعار TARAWA والعلامة والنسخ الأحادية | `tarawa_logo.png`, `tarawa_app_icon.png`, `tarawa_banner.webp` |
 | `images/backgrounds/` | خلفيات الشاشات والرؤوس | `bg_login.png`, `bg_dashboard_header.webp` |
 | `images/illustrations/` | رسوم للحالات الفارغة والأخطاء | `ill_empty_farmers.png`, `ill_no_results.png` |
 | `images/placeholders/` | بدائل مؤقتة للصور والملفات الشخصية | `placeholder_avatar.png`, `placeholder_image.png` |
@@ -41,6 +41,15 @@ assets/
 | `icons/status/` | حالات الجودة والخطورة | `status_good.png`, `status_warning.png`, `status_danger.png` |
 | `fonts/` | ملفات الخطوط عند اعتمادها | `Inter-Regular.ttf`, `IBMPlexSansArabic-Regular.ttf` |
 | `animations/` | حركات Loading وEmpty State | `anim_loading.json`, `anim_success.gif` |
+
+### 2.1 أصول الهوية المعتمدة (اعتبارًا من TAR-02)
+
+| الأصل | التصنيف | ملاحظات |
+|---|---|---|
+| `images/branding/tarawa_logo.png` | **مطلوب وقت التشغيل** | يُعرض في التطبيق عبر `TarawaLogo`؛ غيابه عند استنساخ نظيف يسبب خطأ تحميل صورة في أول شاشة، لذلك يجب تضمينه في Git |
+| `images/branding/tarawa_app_icon.png` | **مصدر توليد فقط — البناء لا يعتمد عليه** | مصدر توليد أيقونة التطبيق فقط، ولا يقرأه البناء؛ المدخلات الفعلية للبناء هي الأيقونات المولّدة في `android/app/src/main/res/mipmap-*` (داخلة في Git) |
+| `images/branding/tarawa_banner.webp` | اختياري حاليًا | ملتزم سابقًا وغير مستخدم برمجيًا بعد؛ لا أثر لغيابه على التشغيل |
+| ملفات Splash في `animations/*.mp4` | **مستبعدة من TAR-02** | ملفات محلية غير ملتزمة ولا تُضاف قبل قرار قائد المشروع واختيار النسخة المعتمدة؛ انتبه: مجلد `animations/` معلن في `pubspec.yaml`، لذا ستُضمَّن ملفات MP4 غير المخفية الموجودة محليًا داخل `assets/animations/` في حزمة البناء من شجرة العمل الحالية بسبب إعلان المجلد |
 
 ---
 

@@ -109,16 +109,16 @@ This makes basic questions difficult: *Which source irrigates this farm? When wa
 | Pull Request template | ✅ Created |
 | Asset folder structure and naming guide | ✅ Created |
 | Project banner (`assets/images/branding/tarawa_banner.webp`) | ✅ Added |
-| Design system and theme | ⏳ Planned — TAR-01 |
-| App shell, navigation, and routing | ⏳ Planned — TAR-02 |
+| Design system and theme | ✅ Done — TAR-01 (merged to `main`) |
+| App shell, navigation, and routing | 🟨 Implemented on `feature/TAR-02-app-shell` (`8bb4fc2`), pushed — awaiting merge to `main` (TAR-02) |
 | Domain models, mock data, and in-memory repositories | ⏳ Planned — TAR-03 |
 | Authentication UI and mock session | ⏳ Planned — TAR-04 |
 | Dashboard | ⏳ Planned — TAR-05 |
 | Feature screens | ⏳ Planned — Phases 2–4 |
 | SQLite / backend / IoT / AI | ❌ Outside the current scope |
-| `lib/main.dart` | Default Flutter counter template; will be replaced in Phase 1 |
+| `lib/main.dart` | Entry point wired to the TAR-02 router/shell (Lead-owned) |
 
-**Current reality:** the repository contains documentation, issues, labels, and an asset system. It does **not** contain implemented application screens yet.
+**Current reality:** TAR-01 design system is merged to `main`; TAR-02 shell/navigation/routing is implemented on `feature/TAR-02-app-shell` and pushed, awaiting merge. Feature screens are still placeholders and not yet implemented.
 
 ---
 
@@ -153,7 +153,7 @@ lib/
 │   ├── utils/              # validators, formatters, responsive helpers
 │   └── widgets/            # basic reusable widgets
 ├── shared/
-│   ├── layouts/            # AppShell, Sidebar, TopBar, BottomNav
+│   ├── layouts/            # AppShell, Sidebar, TopBar, BottomNav (planned structure — see implementation note below)
 │   ├── components/         # components shared by more than one feature
 │   └── mock_data/          # the single mock seed source
 ├── features/
@@ -172,6 +172,8 @@ lib/
 ├── routes/                 # central route table (Lead-owned)
 └── main.dart               # entry point only (Lead-owned)
 ```
+
+> **TAR-02 implementation note (2026-12-11):** the shell is implemented as one consolidated file at `lib/features/shell/app_shell.dart` (plus `app_logo.dart`), not under `shared/layouts/`. The demo login entry page lives at `lib/features/login/login_page.dart` until TAR-04. Both locations are Lead-owned.
 
 Each feature should eventually contain:
 
@@ -255,8 +257,8 @@ lib/features/<feature>/
 
 | Range | Width | Navigation |
 |---|---|---|
-| Compact | `< 600` | Bottom Navigation (5 items) + Drawer for the rest |
-| Medium | `600–1023` | Expanded Navigation Rail + Top Bar |
+| Compact | `< 600` | Floating bottom bar (5 items) + frosted curved Drawer for the rest |
+| Medium | `600–1023` | Navigation Rail + Top Bar (icon-only at 600–839; extended with labels from 840px) |
 | Expanded | `≥ 1024` | Fixed Sidebar + Top Bar + content area |
 
 - No overflow at **360**, **768**, or **1280**.
@@ -266,6 +268,8 @@ lib/features/<feature>/
 - Text must not be clipped.
 - Use `SafeArea` and `SingleChildScrollView` when needed.
 - Default to RTL with the ability to support LTR.
+- TAR-02 visual verification at 360 / 768 / 1280 was manual and accepted by the Lead; no official screenshots are stored in the repository for this stage.
+- The TAR-02 `/login` page is a demo entry only (single button, no credential form) until real authentication lands in TAR-04; the disabled demo-profile menu item is intentionally unavailable for now.
 
 ### 7.6 Mandatory UI states
 
