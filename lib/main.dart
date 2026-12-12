@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/data/mock_auth_service.dart';
 import 'routes/app_router.dart';
 import 'routes/app_routes.dart';
 import 'routes/demo_session.dart';
@@ -22,7 +23,7 @@ Future<void> main() async {
 /// Root widget for the TARAWA prototype (TAR-02 routing + shell).
 ///
 /// Navigation is centralized in [AppRouter]: the initial route is the
-/// dashboard, [RouteGuard] redirects signed-out sessions to the demo login
+/// one-time splash, [RouteGuard] redirects signed-out sessions to the login
 /// page, and every known section renders inside the responsive [AppShell]
 /// from `features/shell`. A [DemoSession] can be injected for tests.
 class TarawaApp extends StatefulWidget {
@@ -43,7 +44,7 @@ class _TarawaAppState extends State<TarawaApp> {
   void initState() {
     super.initState();
     _session = widget.session ?? DemoSession();
-    _router = AppRouter(_session);
+    _router = AppRouter(_session, authService: MockAuthService());
   }
 
   @override
@@ -68,7 +69,7 @@ class _TarawaAppState extends State<TarawaApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      initialRoute: AppRouteNames.dashboard,
+      initialRoute: AppRouteNames.splash,
       onGenerateRoute: _router.generateRoute,
       onUnknownRoute: _router.generateRoute,
     );

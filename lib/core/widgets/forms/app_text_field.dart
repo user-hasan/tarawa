@@ -24,6 +24,7 @@ class AppTextField extends StatelessWidget {
     this.obscureText = false,
     this.prefixIcon,
     this.suffixIcon,
+    this.suffix,
     this.keyboardType,
     this.textInputAction,
     this.textCapitalization = TextCapitalization.none,
@@ -34,7 +35,11 @@ class AppTextField extends StatelessWidget {
     this.onTap,
     this.autofillHints,
     this.autovalidateMode,
-  }) : assert(maxLines == -1 || maxLines >= 1, 'maxLines must be >= 1 or -1');
+  }) : assert(
+         suffix == null || suffixIcon == null,
+         'pass either suffix or suffixIcon, not both',
+       ),
+       assert(maxLines == -1 || maxLines >= 1, 'maxLines must be >= 1 or -1');
 
   final TextEditingController? controller;
   final String? initialValue;
@@ -49,6 +54,11 @@ class AppTextField extends StatelessWidget {
   final bool obscureText;
   final IconData? prefixIcon;
   final IconData? suffixIcon;
+
+  /// Interactive suffix widget (e.g. a password visibility toggle).
+  ///
+  /// Takes precedence over [suffixIcon]; the two must not be combined.
+  final Widget? suffix;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final TextCapitalization textCapitalization;
@@ -88,9 +98,11 @@ class AppTextField extends StatelessWidget {
         prefixIcon: prefixIcon == null
             ? null
             : Icon(prefixIcon, size: AppSizes.iconMd),
-        suffixIcon: suffixIcon == null
-            ? null
-            : Icon(suffixIcon, size: AppSizes.iconMd),
+        suffixIcon:
+            suffix ??
+            (suffixIcon == null
+                ? null
+                : Icon(suffixIcon, size: AppSizes.iconMd)),
       ),
     );
   }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 /// sidebar, drawer) reads from, so a destination can never drift between the
 /// shell and the router.
 abstract final class AppRouteNames {
+  static const String splash = '/splash';
   static const String login = '/login';
   static const String dashboard = '/dashboard';
   static const String farmers = '/farmers';
