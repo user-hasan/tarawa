@@ -1,12 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- TARAWA native splash (TAR-04): brand canvas with the official logo.
+     The bitmap references the generated adaptive-icon foreground
+     (@mipmap/ic_launcher_foreground, transparent logo artwork from
+     tarawa_app_icon.png) so no extra image asset is introduced. The animated
+     Flutter splash (AppSplashScreen) follows this native screen once. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:color/white" />
-
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#F5F8F4" />
+        </shape>
+    </item>
+    <item
+        android:width="140dp"
+        android:height="140dp"
+        android:gravity="center">
         <bitmap
-            android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+            android:gravity="fill"
+            android:src="@mipmap/ic_launcher_foreground" />
+    </item>
 </layer-list>

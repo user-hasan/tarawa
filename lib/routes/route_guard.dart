@@ -12,11 +12,12 @@ import 'demo_session.dart';
 /// convenience. Real authentication replaces [DemoSession] in TAR-04 without
 /// changing this contract.
 abstract final class RouteGuard {
-  /// The only public path.
+  /// The only public paths: the one-time splash and the login page.
   static const String loginPath = AppRouteNames.login;
+  static const String splashPath = AppRouteNames.splash;
 
   /// Whether [path] can be reached without a demo session.
-  static bool isPublic(String path) => path == loginPath;
+  static bool isPublic(String path) => path == loginPath || path == splashPath;
 
   /// Whether [path] requires a signed-in demo session.
   static bool isProtected(String path) => !isPublic(path);

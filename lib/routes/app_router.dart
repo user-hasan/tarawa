@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../features/login/login_page.dart';
+import '../features/auth/data/mock_auth_service.dart';
+import '../features/auth/screens/login_screen.dart';
 import '../features/shell/app_shell.dart';
+import '../features/splash/app_splash_screen.dart';
 import 'app_routes.dart';
 import 'demo_session.dart';
 import 'not_found_page.dart';
@@ -14,9 +16,11 @@ import 'route_guard.dart';
 /// and shell active-section highlighting always reflect what is on screen,
 /// never the name that was redirected away.
 class AppRouter {
-  AppRouter(this.session);
+  AppRouter(this.session, {AuthService? authService})
+    : _authService = authService ?? MockAuthService();
 
   final DemoSession session;
+  final AuthService _authService;
 
   int _lastBottomBarIndex = 0;
 
@@ -31,8 +35,10 @@ class AppRouter {
     final String resolved = RouteGuard.resolve(requested, session);
 
     final Widget page;
-    if (resolved == AppRouteNames.login) {
-      page = LoginPage(session: session);
+    if (resolved == AppRouteNames.splash) {
+      page = AppSplashScreen(session: session);
+    } else if (resolved == AppRouteNames.login) {
+      page = LoginScreen(session: session, authService: _authService);
     } else {
       final ParsedAppRoute parsed = parseAppRoute(resolved);
       if (!parsed.isKnown) {

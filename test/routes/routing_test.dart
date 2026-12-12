@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:tarawa/features/login/login_page.dart';
+import 'package:tarawa/features/auth/screens/login_screen.dart';
 import 'package:tarawa/features/shell/app_shell.dart';
 import 'package:tarawa/main.dart';
 import 'package:tarawa/routes/app_routes.dart';
@@ -79,7 +79,7 @@ void main() {
   ) async {
     await pumpApp(tester, session: DemoSession());
 
-    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byType(PlaceholderPage), findsNothing);
     expect(find.byType(AppShell), findsNothing);
     expect(tester.takeException(), isNull);
@@ -93,7 +93,7 @@ void main() {
     navigatorOf(tester).pushNamed('/users');
     await tester.pumpAndSettle();
 
-    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
     expect(find.byType(PlaceholderPage), findsNothing);
     expect(tester.takeException(), isNull);
   });
@@ -103,10 +103,15 @@ void main() {
   ) async {
     await pumpApp(tester, session: DemoSession());
 
-    await tester.tap(find.text('الدخول كمستخدم تجريبي'));
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'admin@tarawa.app',
+    );
+    await tester.enterText(find.byType(TextFormField).last, '123456');
+    await tester.tap(find.text('تسجيل الدخول').last);
     await tester.pumpAndSettle();
 
-    expect(find.byType(LoginPage), findsNothing);
+    expect(find.byType(LoginScreen), findsNothing);
     expect(find.byType(AppShell), findsOneWidget);
     expect(find.text('/dashboard'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -194,7 +199,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(session.isSignedIn, isFalse);
-    expect(find.byType(LoginPage), findsOneWidget);
+    expect(find.byType(LoginScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
