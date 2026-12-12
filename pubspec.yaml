@@ -70,6 +70,11 @@ flutter:
   assets:
     - assets/images/branding/
     - assets/images/backgrounds/
+    - assets/images/farms/
+    - assets/images/crops/
+    - assets/images/farmers/
+    - assets/images/water/
+    - assets/images/laboratories/
     - assets/images/illustrations/
     - assets/images/placeholders/
     - assets/icons/navigation/
