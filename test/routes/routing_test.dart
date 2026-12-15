@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:tarawa/features/auth/screens/login_screen.dart';
 import 'package:tarawa/features/crops/screens/crops_list_screen.dart';
+import 'package:tarawa/features/dashboard/screens/dashboard_screen.dart';
 import 'package:tarawa/features/shell/app_shell.dart';
 import 'package:tarawa/main.dart';
 import 'package:tarawa/routes/app_routes.dart';
@@ -116,7 +117,7 @@ void main() {
 
     expect(find.byType(LoginScreen), findsNothing);
     expect(find.byType(AppShell), findsOneWidget);
-    expect(find.text('/dashboard'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -166,7 +167,7 @@ void main() {
 
     await tester.tap(find.text('الذهاب إلى الرئيسية').first);
     await tester.pumpAndSettle();
-    expect(find.text('/dashboard'), findsOneWidget);
+    expect(find.byType(DashboardScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -178,7 +179,14 @@ void main() {
     for (final AppDestination destination in appDestinations) {
       navigatorOf(tester).pushNamed(destination.path);
       await tester.pumpAndSettle();
-      if (destination.path == AppRouteNames.crops) {
+      if (destination.path == AppRouteNames.dashboard) {
+        // TAR-05: the dashboard renders its real screen, not a placeholder.
+        expect(
+          find.byType(DashboardScreen),
+          findsOneWidget,
+          reason: destination.path,
+        );
+      } else if (destination.path == AppRouteNames.crops) {
         expect(find.byType(CropsListScreen), findsOneWidget);
         expect(find.byType(PlaceholderPage), findsNothing);
         expect(find.text('المحاصيل الزراعية'), findsOneWidget);

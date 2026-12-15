@@ -33,8 +33,11 @@ void main() {
     // The placeholder header also shows the outlined home icon, so only the
     // filled selected icon is unique to the bar.
     expect(find.byIcon(Icons.home), findsOneWidget);
-    expect(find.byIcon(Icons.people_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.agriculture_outlined), findsOneWidget);
+    // Bottom-bar destinations are identified by their NAV labels: the TAR-05
+    // dashboard KPI cards reuse some of the same icons, so icon-only finders
+    // are no longer unique (their semantics labels include the value).
+    expect(find.bySemanticsLabel('المزارعون'), findsOneWidget);
+    expect(find.bySemanticsLabel('المزارع'), findsOneWidget);
     expect(find.byIcon(Icons.eco_outlined), findsOneWidget);
     // The alerts icon appears in the top bar too, so it is not unique.
     expect(find.byIcon(Icons.notifications_outlined), findsWidgets);
@@ -76,7 +79,7 @@ void main() {
   ) async {
     await pumpAtSize(tester, const Size(360, 800));
 
-    await tester.tap(find.byIcon(Icons.people_outlined));
+    await tester.tap(find.bySemanticsLabel('المزارعون'));
     await tester.pumpAndSettle();
 
     expect(find.text('/farmers'), findsOneWidget);
@@ -250,7 +253,7 @@ void main() {
     // Activate a different section from the bottom bar, then re-check: the
     // same corner treatment must apply to whichever row is selected, and
     // inactive badges stay on the same vertical line as the active one.
-    await tester.tap(find.byIcon(Icons.people_outlined));
+    await tester.tap(find.bySemanticsLabel('المزارعون'));
     await tester.pumpAndSettle();
     await checkSelected('المزارعون', Icons.people, Icons.home_outlined);
     expect(tester.takeException(), isNull);
@@ -324,9 +327,9 @@ void main() {
     await tester.pumpWidget(TarawaApp(session: DemoSession(signedIn: true)));
     await tester.pumpAndSettle();
 
-    // The dashboard placeholder and its actions remain reachable (scrollable
-    // content) with no framework overflow at a 2.0 text scale.
-    expect(find.text('/dashboard'), findsOneWidget);
+    // The dashboard screen (TAR-05) and its content remain reachable
+    // (scrollable) with no framework overflow at a 2.0 text scale.
+    expect(find.text('مرحبًا بك في طراوة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

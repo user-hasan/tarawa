@@ -133,7 +133,7 @@ A phase is complete only when **all** its tasks are merged into `main` and `flut
 - [x] TAR-01 merged.
 - [ ] TAR-02 merged. (Implemented and pushed on `feature/TAR-02-app-shell` — awaiting merge; do not mark merged yet.)
 - [ ] TAR-03 merged.
-- [ ] TAR-04 merged.
+- [x] TAR-04 merged (PR #30; login-validation completion follow-up).
 - [ ] TAR-05 merged.
 - [ ] Lead announces Phase 1 complete in the team channel.
 - [ ] Feature members may now create branches.

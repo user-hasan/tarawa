@@ -39,6 +39,10 @@ class _LoginFormState extends State<LoginForm> {
   bool _isLoading = false;
   String? _credentialError;
 
+  /// Field-level revalidation starts only after the first submit attempt,
+  /// so untouched fields stay quiet while typing before any submit.
+  AutovalidateMode _autovalidateMode = AutovalidateMode.disabled;
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -51,7 +55,7 @@ class _LoginFormState extends State<LoginForm> {
     if (trimmed.isEmpty) {
       return 'أدخل البريد الإلكتروني';
     }
-    if (!trimmed.contains('@') || !trimmed.contains('.')) {
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(trimmed)) {
       return 'أدخل بريدًا إلكترونيًا صحيحًا';
     }
     return null;
@@ -76,6 +80,9 @@ class _LoginFormState extends State<LoginForm> {
   Future<void> _submit() async {
     if (_isLoading) {
       return;
+    }
+    if (_autovalidateMode == AutovalidateMode.disabled) {
+      setState(() => _autovalidateMode = AutovalidateMode.onUserInteraction);
     }
     if (!(_formKey.currentState?.validate() ?? false)) {
       return;
@@ -105,6 +112,7 @@ class _LoginFormState extends State<LoginForm> {
   Widget build(BuildContext context) {
     return Form(
       key: _formKey,
+      autovalidateMode: _autovalidateMode,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
