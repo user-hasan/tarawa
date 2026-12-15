@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../features/auth/data/mock_auth_service.dart';
 import '../features/auth/screens/login_screen.dart';
+import '../features/crops/screens/crops_list_screen.dart';
 import '../features/dashboard/screens/dashboard_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/splash/app_splash_screen.dart';
-import '../shared/state/app_scope.dart';
-import '../shared/state/app_store.dart';
 import 'app_routes.dart';
 import 'demo_session.dart';
 import 'not_found_page.dart';
@@ -19,13 +18,11 @@ import 'route_guard.dart';
 /// and shell active-section highlighting always reflect what is on screen,
 /// never the name that was redirected away.
 class AppRouter {
-  AppRouter(this.session, {AuthService? authService, AppStore? store})
-    : _authService = authService ?? MockAuthService(),
-      _store = store ?? AppStore();
+  AppRouter(this.session, {AuthService? authService})
+    : _authService = authService ?? MockAuthService();
 
   final DemoSession session;
   final AuthService _authService;
-  final AppStore _store;
 
   int _lastBottomBarIndex = 0;
 
@@ -57,10 +54,7 @@ class AppRouter {
           session: session,
           currentPath: resolved,
           bottomSelectedIndex: _lastBottomBarIndex,
-          child:
-              parsed.sectionPath == AppRouteNames.dashboard && parsed.id == null
-              ? AppScope(store: _store, child: const DashboardScreen())
-              : PlaceholderPage(route: parsed),
+          child: _buildSectionPage(parsed),
         );
       }
     }
@@ -69,5 +63,15 @@ class AppRouter {
       builder: (BuildContext context) => page,
       settings: RouteSettings(name: resolved, arguments: settings.arguments),
     );
+  }
+
+  Widget _buildSectionPage(ParsedAppRoute parsed) {
+    if (parsed.sectionPath == AppRouteNames.dashboard && !parsed.isDetail) {
+      return const DashboardScreen();
+    }
+    if (parsed.sectionPath == AppRouteNames.crops && !parsed.isDetail) {
+      return const CropsListScreen();
+    }
+    return PlaceholderPage(route: parsed);
   }
 }

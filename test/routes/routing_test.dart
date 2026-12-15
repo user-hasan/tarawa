@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:tarawa/features/auth/screens/login_screen.dart';
+import 'package:tarawa/features/crops/screens/crops_list_screen.dart';
 import 'package:tarawa/features/dashboard/screens/dashboard_screen.dart';
 import 'package:tarawa/features/shell/app_shell.dart';
 import 'package:tarawa/main.dart';
@@ -10,18 +11,20 @@ import 'package:tarawa/routes/demo_session.dart';
 import 'package:tarawa/routes/not_found_page.dart';
 import 'package:tarawa/routes/placeholder_page.dart';
 import 'package:tarawa/routes/route_guard.dart';
+import 'package:tarawa/shared/shared.dart';
 
 /// Pumps the real app at a phone-sized surface with the given session.
 Future<void> pumpApp(
   WidgetTester tester, {
   required DemoSession session,
+  AppStore? store,
   Size size = const Size(360, 800),
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(TarawaApp(session: session));
+  await tester.pumpWidget(TarawaApp(session: session, store: store));
   await tester.pumpAndSettle();
 }
 
@@ -183,6 +186,10 @@ void main() {
           findsOneWidget,
           reason: destination.path,
         );
+      } else if (destination.path == AppRouteNames.crops) {
+        expect(find.byType(CropsListScreen), findsOneWidget);
+        expect(find.byType(PlaceholderPage), findsNothing);
+        expect(find.text('المحاصيل الزراعية'), findsOneWidget);
       } else {
         expect(
           find.byType(PlaceholderPage),
@@ -196,6 +203,32 @@ void main() {
     }
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'crops route renders CropsListScreen backed by AppScope and keeps detail placeholder',
+    (WidgetTester tester) async {
+      await pumpApp(tester, session: DemoSession(signedIn: true));
+
+      navigatorOf(tester).pushNamed(AppRouteNames.crops);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AppShell), findsOneWidget);
+      expect(find.byType(CropsListScreen), findsOneWidget);
+      expect(find.text('المحاصيل الزراعية'), findsOneWidget);
+      expect(find.text('بن يمني'), findsOneWidget);
+
+      navigatorOf(tester).pushNamed('${AppRouteNames.crops}/crop-1');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PlaceholderPage), findsOneWidget);
+      expect(find.text('/crops/crop-1'), findsOneWidget);
+
+      navigatorOf(tester).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(CropsListScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('logout from the user menu returns to login', (
     WidgetTester tester,
