@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:tarawa/core/widgets/app_widgets.dart';
 import 'package:tarawa/features/auth/data/mock_auth_service.dart';
 import 'package:tarawa/features/auth/screens/login_screen.dart';
+import 'package:tarawa/features/dashboard/screens/dashboard_screen.dart';
 import 'package:tarawa/features/splash/app_splash_screen.dart';
 import 'package:tarawa/main.dart';
 import 'package:tarawa/routes/demo_session.dart';
@@ -200,7 +201,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(LoginScreen), findsNothing);
-      expect(find.text('/dashboard'), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
       expect(session.isSignedIn, isTrue);
       expect(session.email, 'admin@tarawa.app');
       expect(session.rememberMe, isTrue);
@@ -265,7 +266,7 @@ void main() {
 
       expect(find.byType(AppSplashScreen), findsNothing);
       expect(find.byType(LoginScreen), findsNothing);
-      expect(find.text('/dashboard'), findsOneWidget);
+      expect(find.byType(DashboardScreen), findsOneWidget);
     });
   });
 }
