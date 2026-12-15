@@ -6,6 +6,7 @@ import '../features/crops/screens/crops_list_screen.dart';
 import '../features/dashboard/screens/dashboard_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/splash/app_splash_screen.dart';
+import '../features/water_sources/screens/water_sources_list_screen.dart';
 import 'app_routes.dart';
 import 'demo_session.dart';
 import 'not_found_page.dart';
@@ -71,6 +72,9 @@ class AppRouter {
     }
     if (parsed.sectionPath == AppRouteNames.crops && !parsed.isDetail) {
       return const CropsListScreen();
+    }
+    if (parsed.sectionPath == AppRouteNames.waterSources && !parsed.isDetail) {
+      return const WaterSourcesListScreen();
     }
     return PlaceholderPage(route: parsed);
   }
