@@ -26,6 +26,7 @@ class StatCard extends StatelessWidget {
     this.status,
     this.emptyMessage,
     this.semanticsLabel,
+    this.onTap,
   });
 
   final String label;
@@ -35,6 +36,10 @@ class StatCard extends StatelessWidget {
   final AppStatus? status;
   final String? emptyMessage;
   final String? semanticsLabel;
+
+  /// Optional tap handler (e.g. KPI cards navigating to their section).
+  /// When set, the underlying [AppCard] becomes interactive.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +54,7 @@ class StatCard extends StatelessWidget {
       container: true,
       label: semanticsLabel,
       child: AppCard(
+        onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
