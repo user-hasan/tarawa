@@ -5,6 +5,7 @@ import 'package:tarawa/features/auth/screens/login_screen.dart';
 import 'package:tarawa/features/crops/screens/crops_list_screen.dart';
 import 'package:tarawa/features/dashboard/screens/dashboard_screen.dart';
 import 'package:tarawa/features/shell/app_shell.dart';
+import 'package:tarawa/features/water_sources/screens/water_sources_list_screen.dart';
 import 'package:tarawa/main.dart';
 import 'package:tarawa/routes/app_routes.dart';
 import 'package:tarawa/routes/demo_session.dart';
@@ -190,6 +191,10 @@ void main() {
         expect(find.byType(CropsListScreen), findsOneWidget);
         expect(find.byType(PlaceholderPage), findsNothing);
         expect(find.text('المحاصيل الزراعية'), findsOneWidget);
+      } else if (destination.path == AppRouteNames.waterSources) {
+        expect(find.byType(WaterSourcesListScreen), findsOneWidget);
+        expect(find.byType(PlaceholderPage), findsNothing);
+        expect(find.text('مصادر المياه'), findsWidgets);
       } else {
         expect(
           find.byType(PlaceholderPage),
