@@ -186,13 +186,13 @@ The prototype focuses on four field indicators that are practical to record duri
 | Design system and theme | ✅ Completed and merged — TAR-01 |
 | App shell and responsive navigation | ✅ Completed and merged — TAR-02 |
 | Domain models, mock data, and in-memory repositories | ⏭️ Next — TAR-03 |
-| Authentication UI | ⏳ Planned — TAR-04 (current login is demo-only) |
+| Authentication UI | ✅ Completed and merged — TAR-04 (PR #30; validation completion follow-up) |
 | Dashboard | ⏳ Planned — TAR-05 |
 | Feature screens | ⏳ Planned — Phases 2–4 |
 | Backend / database / IoT / AI | ❌ Outside the current scope |
 | `lib/main.dart` | TARAWA application entry point; the default Flutter counter template has been replaced |
 
-**Summary:** TAR-01 (design system and theme) and TAR-02 (app shell and responsive navigation) are completed and merged into `main`. TAR-03 (domain models, synthetic mock data, in-memory repositories, and shared in-memory state) is the next planned implementation milestone. The login screen is a demo entry only. Full domain workflows, persistent storage, backend services, IoT, and AI are not implemented.
+**Summary:** TAR-01 (design system and theme) and TAR-02 (app shell and responsive navigation) are completed and merged into `main`. TAR-03 (domain models, synthetic mock data, in-memory repositories, and shared in-memory state) is the next planned implementation milestone. The TAR-04 authentication UI (mock session, documented demo credentials) is implemented and merged via PR #30. Full domain workflows, persistent storage, backend services, IoT, and AI are not implemented.
 
 ---
 

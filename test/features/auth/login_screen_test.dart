@@ -101,6 +101,47 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
     });
 
+    testWidgets('email without a domain part is rejected inline', (
+      WidgetTester tester,
+    ) async {
+      await pumpSignedOut(tester, session: DemoSession());
+
+      await tester.enterText(emailField(), 'admin@tarawa.');
+      await tester.enterText(passwordField(), '123456');
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+
+      expect(find.text('أدخل بريدًا إلكترونيًا صحيحًا'), findsOneWidget);
+      expect(
+        find.text(MockAuthService.invalidCredentialsMessage),
+        findsNothing,
+      );
+      expect(find.byType(LoginScreen), findsOneWidget);
+    });
+
+    testWidgets('field errors revalidate on change after first submit', (
+      WidgetTester tester,
+    ) async {
+      await pumpSignedOut(tester, session: DemoSession());
+
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+      expect(find.text('أدخل البريد الإلكتروني'), findsOneWidget);
+      expect(find.text('أدخل كلمة المرور'), findsOneWidget);
+
+      // Fixing the email clears only its own error, without a resubmit.
+      await tester.enterText(emailField(), 'admin@tarawa.app');
+      await tester.pumpAndSettle();
+      expect(find.text('أدخل البريد الإلكتروني'), findsNothing);
+      expect(find.text('أدخل كلمة المرور'), findsOneWidget);
+
+      await tester.enterText(passwordField(), '123456');
+      await tester.pumpAndSettle();
+      expect(find.text('أدخل البريد الإلكتروني'), findsNothing);
+      expect(find.text('أدخل كلمة المرور'), findsNothing);
+      expect(find.byType(LoginScreen), findsOneWidget);
+    });
+
     testWidgets('wrong credentials show a generic Arabic error', (
       WidgetTester tester,
     ) async {
