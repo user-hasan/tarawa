@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:tarawa/core/widgets/app_widgets.dart';
 import 'package:tarawa/features/dashboard/screens/dashboard_screen.dart';
 import 'package:tarawa/features/dashboard/widgets/dashboard_kpi_grid.dart';
+import 'package:tarawa/features/farmers/screens/farmers_list_screen.dart';
 import 'package:tarawa/main.dart';
 import 'package:tarawa/routes/demo_session.dart';
 import 'package:tarawa/shared/shared.dart';
@@ -96,7 +97,7 @@ void main() {
     await tester.tap(find.text('المزارعون').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('/farmers'), findsOneWidget);
+    expect(find.byType(FarmersListScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

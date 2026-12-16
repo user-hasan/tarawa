@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:tarawa/core/theme/app_colors.dart';
 import 'package:tarawa/core/theme/app_opacity.dart';
+import 'package:tarawa/features/farmers/screens/farmers_list_screen.dart';
 import 'package:tarawa/features/shell/app_logo.dart';
 import 'package:tarawa/main.dart';
 import 'package:tarawa/routes/demo_session.dart';
@@ -82,7 +83,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('المزارعون'));
     await tester.pumpAndSettle();
 
-    expect(find.text('/farmers'), findsOneWidget);
+    expect(find.byType(FarmersListScreen), findsOneWidget);
     // Active state moved: farmers now shows its filled icon in the bar, and
     // the filled home icon is gone (outlined copies remain in the bar and in
     // placeholder headers, so uniqueness is asserted on the filled icons).

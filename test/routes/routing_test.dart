@@ -4,6 +4,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:tarawa/features/auth/screens/login_screen.dart';
 import 'package:tarawa/features/crops/screens/crops_list_screen.dart';
 import 'package:tarawa/features/dashboard/screens/dashboard_screen.dart';
+import 'package:tarawa/features/farmers/screens/farmer_details_screen.dart';
+import 'package:tarawa/features/farmers/screens/farmers_list_screen.dart';
 import 'package:tarawa/features/shell/app_shell.dart';
 import 'package:tarawa/features/water_sources/screens/water_sources_list_screen.dart';
 import 'package:tarawa/main.dart';
@@ -140,18 +142,18 @@ void main() {
   ) async {
     await pumpApp(tester, session: DemoSession(signedIn: true));
 
-    navigatorOf(tester).pushNamed('/farmers');
+    navigatorOf(tester).pushNamed('/farms');
     await tester.pumpAndSettle();
-    expect(find.text('/farmers'), findsOneWidget);
+    expect(find.text('/farms'), findsOneWidget);
 
     await tester.tap(find.text('فتح صفحة تفاصيل تجريبية'));
     await tester.pumpAndSettle();
-    expect(find.text('/farmers/demo-1'), findsOneWidget);
+    expect(find.text('/farms/demo-1'), findsOneWidget);
     expect(navigatorOf(tester).canPop(), isTrue);
 
     await tester.tap(find.text('العودة'));
     await tester.pumpAndSettle();
-    expect(find.text('/farmers'), findsOneWidget);
+    expect(find.text('/farms'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -195,6 +197,10 @@ void main() {
         expect(find.byType(WaterSourcesListScreen), findsOneWidget);
         expect(find.byType(PlaceholderPage), findsNothing);
         expect(find.text('مصادر المياه'), findsWidgets);
+      } else if (destination.path == AppRouteNames.farmers) {
+        expect(find.byType(FarmersListScreen), findsOneWidget);
+        expect(find.byType(PlaceholderPage), findsNothing);
+        expect(find.text('إدارة المزارعين'), findsWidgets);
       } else {
         expect(
           find.byType(PlaceholderPage),
@@ -231,6 +237,28 @@ void main() {
       navigatorOf(tester).pop();
       await tester.pumpAndSettle();
       expect(find.byType(CropsListScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'farmer details route renders standalone details page and back returns to list',
+    (WidgetTester tester) async {
+      await pumpApp(tester, session: DemoSession(signedIn: true));
+
+      navigatorOf(tester).pushNamed(AppRouteNames.farmers);
+      await tester.pumpAndSettle();
+      expect(find.byType(FarmersListScreen), findsOneWidget);
+
+      navigatorOf(tester).pushNamed('${AppRouteNames.farmers}/farmer-001');
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FarmerDetailsScreen), findsOneWidget);
+      expect(find.text('أحمد الحداد'), findsWidgets);
+
+      navigatorOf(tester).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(FarmersListScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
