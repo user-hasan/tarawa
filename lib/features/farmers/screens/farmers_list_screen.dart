@@ -238,54 +238,73 @@ class _FarmersListScreenState extends State<FarmersListScreen> {
 
   Widget _buildHeader(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.md,
-      runSpacing: AppSpacing.md,
+    final Widget identity = Row(
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: colors.primaryContainer,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(
-                Icons.agriculture_outlined,
-                color: colors.primary,
-                size: 27,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'إدارة المزارعين',
-                  style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'عرض وبحث وتصفية بيانات المزارعين',
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: colors.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ],
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: colors.primaryContainer,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Icon(
+            Icons.agriculture_outlined,
+            color: colors.primary,
+            size: 27,
+          ),
         ),
-        AppButton(
-          label: 'إضافة مزارع',
-          icon: Icons.person_add_alt_1,
-          onPressed: _openAdd,
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'إدارة المزارعين',
+                style: Theme.of(context).textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'عرض وبحث وتصفية بيانات المزارعين',
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.onSurfaceVariant),
+              ),
+            ],
+          ),
         ),
       ],
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        if (constraints.maxWidth >= 600) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: identity),
+              const SizedBox(width: AppSpacing.md),
+              AppButton(
+                label: 'إضافة مزارع',
+                icon: Icons.person_add_alt_1,
+                onPressed: _openAdd,
+              ),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            identity,
+            const SizedBox(height: AppSpacing.md),
+            AppButton(
+              label: 'إضافة مزارع',
+              icon: Icons.person_add_alt_1,
+              expand: true,
+              onPressed: _openAdd,
+            ),
+          ],
+        );
+      },
     );
   }
 
