@@ -9,11 +9,20 @@ class FarmerTable extends StatelessWidget {
     required this.farmers,
     required this.farmsCountByFarmerId,
     required this.onSelect,
+    this.onEdit,
+    this.onDelete,
   });
 
   final List<Farmer> farmers;
   final Map<String, int> farmsCountByFarmerId;
   final ValueChanged<Farmer> onSelect;
+
+  /// Optional row actions (TAR-07). When both are `null` the table renders the
+  /// exact TAR-06 column set.
+  final ValueChanged<Farmer>? onEdit;
+  final ValueChanged<Farmer>? onDelete;
+
+  bool get _hasActions => onEdit != null || onDelete != null;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +40,7 @@ class FarmerTable extends StatelessWidget {
         child: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 760),
+            constraints: BoxConstraints(minWidth: _hasActions ? 840 : 760),
             child: DataTable(
               showCheckboxColumn: false,
               headingRowColor: WidgetStatePropertyAll(
@@ -39,12 +48,13 @@ class FarmerTable extends StatelessWidget {
               ),
               columnSpacing: 28,
               horizontalMargin: 20,
-              columns: const [
-                DataColumn(label: Text('الاسم')),
-                DataColumn(label: Text('رقم الهاتف')),
-                DataColumn(label: Text('المنطقة')),
-                DataColumn(label: Text('عدد المزارع')),
-                DataColumn(label: Text('الحالة')),
+              columns: <DataColumn>[
+                const DataColumn(label: Text('الاسم')),
+                const DataColumn(label: Text('رقم الهاتف')),
+                const DataColumn(label: Text('المنطقة')),
+                const DataColumn(label: Text('عدد المزارع')),
+                const DataColumn(label: Text('الحالة')),
+                if (_hasActions) const DataColumn(label: Text('إجراءات')),
               ],
               rows: farmers.map((farmer) {
                 final farmsCount = farmsCountByFarmerId[farmer.id] ?? 0;
@@ -56,7 +66,7 @@ class FarmerTable extends StatelessWidget {
 
                 return DataRow(
                   onSelectChanged: (_) => onSelect(farmer),
-                  cells: [
+                  cells: <DataCell>[
                     DataCell(
                       Text(
                         farmer.name,
@@ -90,6 +100,41 @@ class FarmerTable extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (_hasActions)
+                      DataCell(
+                        PopupMenuButton<_FarmerTableAction>(
+                          tooltip: 'خيارات المزارع',
+                          icon: const Icon(Icons.more_vert),
+                          onSelected: (_FarmerTableAction action) {
+                            switch (action) {
+                              case _FarmerTableAction.edit:
+                                onEdit?.call(farmer);
+                              case _FarmerTableAction.delete:
+                                onDelete?.call(farmer);
+                            }
+                          },
+                          itemBuilder: (BuildContext context) =>
+                              <PopupMenuEntry<_FarmerTableAction>>[
+                                if (onEdit != null)
+                                  const PopupMenuItem<_FarmerTableAction>(
+                                    value: _FarmerTableAction.edit,
+                                    child: _TableMenuRow(
+                                      icon: Icons.edit_outlined,
+                                      label: 'تعديل',
+                                    ),
+                                  ),
+                                if (onDelete != null)
+                                  const PopupMenuItem<_FarmerTableAction>(
+                                    value: _FarmerTableAction.delete,
+                                    child: _TableMenuRow(
+                                      icon: Icons.delete_outline,
+                                      label: 'حذف',
+                                      color: AppColors.danger,
+                                    ),
+                                  ),
+                              ],
+                        ),
+                      ),
                   ],
                 );
               }).toList(),
@@ -97,6 +142,36 @@ class FarmerTable extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+enum _FarmerTableAction { edit, delete }
+
+class _TableMenuRow extends StatelessWidget {
+  const _TableMenuRow({required this.icon, required this.label, this.color});
+
+  final IconData icon;
+  final String label;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color effectiveColor =
+        color ?? Theme.of(context).colorScheme.onSurface;
+    return Row(
+      children: <Widget>[
+        Icon(icon, size: 18, color: effectiveColor),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: effectiveColor),
+          ),
+        ),
+      ],
     );
   }
 }
