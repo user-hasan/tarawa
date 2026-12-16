@@ -5,8 +5,10 @@ import '../../../core/widgets/app_widgets.dart';
 import '../../../routes/app_routes.dart';
 import '../../../shared/state/app_scope.dart';
 import '../../farms/models/farm.dart';
+import '../data/farmer_actions.dart';
 import '../data/farmer_filters.dart';
 import '../models/farmer.dart';
+import '../screens/farmer_form_screen.dart';
 import '../widgets/farmer_card.dart';
 import '../widgets/farmer_table.dart';
 
@@ -91,8 +93,53 @@ class _FarmersListScreenState extends State<FarmersListScreen> {
     Navigator.of(context).pushNamed('${AppRouteNames.farmers}/${farmer.id}');
   }
 
-  void _openAdd() {
-    Navigator.of(context).pushNamed('${AppRouteNames.farmers}/new');
+  Future<void> _openAdd() => _openForm();
+
+  Future<void> _openEdit(Farmer farmer) => _openForm(farmerId: farmer.id);
+
+  /// Opens the shared create/edit form (TAR-07).
+  ///
+  /// `/farmers/new` and `/farmers/:id/edit` are not in the TAR-02 router yet,
+  /// so the route-agnostic [FarmerFormScreen] is pushed directly. When the
+  /// Lead adds the routes, this method can be deleted without touching the
+  /// screen itself.
+  Future<void> _openForm({String? farmerId}) async {
+    final FarmerFormResult? result = await Navigator.of(context)
+        .push<FarmerFormResult>(
+          MaterialPageRoute<FarmerFormResult>(
+            builder: (BuildContext context) =>
+                FarmerFormScreen(farmerId: farmerId),
+          ),
+        );
+
+    if (!mounted || result == null) {
+      return;
+    }
+
+    switch (result) {
+      case FarmerFormResult.saved:
+        _showMessage(
+          farmerId == null
+              ? 'تمت إضافة المزارع بنجاح'
+              : 'تم تحديث بيانات المزارع بنجاح',
+        );
+      case FarmerFormResult.deleted:
+        _showMessage('تم حذف المزارع بنجاح');
+    }
+  }
+
+  Future<void> _deleteFarmer(Farmer farmer) async {
+    final store = AppScope.of(context);
+    final bool deleted = await confirmAndDeleteFarmer(context, store, farmer);
+    if (!mounted || !deleted) {
+      return;
+    }
+    _showMessage('تم حذف «${farmer.name}»');
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -161,6 +208,8 @@ class _FarmersListScreenState extends State<FarmersListScreen> {
                           farmers: filtered,
                           farmsCountByFarmerId: farmsCountById,
                           onSelect: _openDetails,
+                          onEdit: _openEdit,
+                          onDelete: _deleteFarmer,
                         )
                       else
                         Column(
@@ -171,6 +220,8 @@ class _FarmersListScreenState extends State<FarmersListScreen> {
                                 farmsCount: farmsCountById[farmer.id] ?? 0,
                                 isActive: _isActiveFarmer(farmer, farms),
                                 onTap: () => _openDetails(farmer),
+                                onEdit: () => _openEdit(farmer),
+                                onDelete: () => _deleteFarmer(farmer),
                               ),
                           ],
                         ),

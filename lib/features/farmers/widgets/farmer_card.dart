@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_sizes.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../models/farmer.dart';
+
+/// Visual rows of the card overflow menu (TAR-07).
+enum _FarmerCardAction { edit, delete }
 
 class FarmerCard extends StatelessWidget {
   const FarmerCard({
@@ -10,12 +15,23 @@ class FarmerCard extends StatelessWidget {
     required this.farmsCount,
     required this.isActive,
     this.onTap,
+    this.onEdit,
+    this.onDelete,
   });
 
   final Farmer farmer;
   final int farmsCount;
   final bool isActive;
   final VoidCallback? onTap;
+
+  /// Optional edit action. When both [onEdit] and [onDelete] are `null` the
+  /// overflow menu is hidden and the card looks exactly like TAR-06.
+  final VoidCallback? onEdit;
+
+  /// Optional delete action, rendered in the danger colour.
+  final VoidCallback? onDelete;
+
+  bool get _hasActions => onEdit != null || onDelete != null;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +88,40 @@ class FarmerCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_left),
+                  if (_hasActions)
+                    PopupMenuButton<_FarmerCardAction>(
+                      tooltip: 'خيارات المزارع',
+                      icon: const Icon(Icons.more_vert),
+                      onSelected: (_FarmerCardAction action) {
+                        switch (action) {
+                          case _FarmerCardAction.edit:
+                            onEdit?.call();
+                          case _FarmerCardAction.delete:
+                            onDelete?.call();
+                        }
+                      },
+                      itemBuilder: (BuildContext context) =>
+                          <PopupMenuEntry<_FarmerCardAction>>[
+                            if (onEdit != null)
+                              const PopupMenuItem<_FarmerCardAction>(
+                                value: _FarmerCardAction.edit,
+                                child: _MenuRow(
+                                  icon: Icons.edit_outlined,
+                                  label: 'تعديل',
+                                ),
+                              ),
+                            if (onDelete != null)
+                              const PopupMenuItem<_FarmerCardAction>(
+                                value: _FarmerCardAction.delete,
+                                child: _MenuRow(
+                                  icon: Icons.delete_outline,
+                                  label: 'حذف',
+                                  color: AppColors.danger,
+                                ),
+                              ),
+                          ],
+                    ),
+                  const Icon(Icons.chevron_left, size: 20),
                 ],
               ),
               const SizedBox(height: 18),
@@ -142,6 +191,34 @@ class FarmerCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow({required this.icon, required this.label, this.color});
+
+  final IconData icon;
+  final String label;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color effectiveColor =
+        color ?? Theme.of(context).colorScheme.onSurface;
+    return Row(
+      children: <Widget>[
+        Icon(icon, size: AppSizes.iconSm, color: effectiveColor),
+        const SizedBox(width: AppSpacing.xs),
+        Flexible(
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: effectiveColor),
+          ),
+        ),
+      ],
     );
   }
 }
