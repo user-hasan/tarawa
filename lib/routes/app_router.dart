@@ -6,6 +6,7 @@ import '../features/crops/screens/crops_list_screen.dart';
 import '../features/dashboard/screens/dashboard_screen.dart';
 import '../features/farmers/screens/farmer_details_screen.dart';
 import '../features/farmers/screens/farmers_list_screen.dart';
+import '../features/farms/screens/farms_list_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/splash/app_splash_screen.dart';
 import '../features/water_sources/screens/water_sources_list_screen.dart';
@@ -85,6 +86,9 @@ class AppRouter {
     }
     if (parsed.sectionPath == AppRouteNames.farmers && !parsed.isDetail) {
       return const FarmersListScreen();
+    }
+    if (parsed.sectionPath == AppRouteNames.farms && !parsed.isDetail) {
+      return const FarmsListScreen();
     }
     return PlaceholderPage(route: parsed);
   }

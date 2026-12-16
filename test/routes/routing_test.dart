@@ -6,6 +6,7 @@ import 'package:tarawa/features/crops/screens/crops_list_screen.dart';
 import 'package:tarawa/features/dashboard/screens/dashboard_screen.dart';
 import 'package:tarawa/features/farmers/screens/farmer_details_screen.dart';
 import 'package:tarawa/features/farmers/screens/farmers_list_screen.dart';
+import 'package:tarawa/features/farms/screens/farms_list_screen.dart';
 import 'package:tarawa/features/shell/app_shell.dart';
 import 'package:tarawa/features/water_sources/screens/water_sources_list_screen.dart';
 import 'package:tarawa/main.dart';
@@ -142,18 +143,18 @@ void main() {
   ) async {
     await pumpApp(tester, session: DemoSession(signedIn: true));
 
-    navigatorOf(tester).pushNamed('/farms');
+    navigatorOf(tester).pushNamed('/water-tests');
     await tester.pumpAndSettle();
-    expect(find.text('/farms'), findsOneWidget);
+    expect(find.text('/water-tests'), findsOneWidget);
 
     await tester.tap(find.text('فتح صفحة تفاصيل تجريبية'));
     await tester.pumpAndSettle();
-    expect(find.text('/farms/demo-1'), findsOneWidget);
+    expect(find.text('/water-tests/demo-1'), findsOneWidget);
     expect(navigatorOf(tester).canPop(), isTrue);
 
     await tester.tap(find.text('العودة'));
     await tester.pumpAndSettle();
-    expect(find.text('/farms'), findsOneWidget);
+    expect(find.text('/water-tests'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -201,6 +202,10 @@ void main() {
         expect(find.byType(FarmersListScreen), findsOneWidget);
         expect(find.byType(PlaceholderPage), findsNothing);
         expect(find.text('إدارة المزارعين'), findsWidgets);
+      } else if (destination.path == AppRouteNames.farms) {
+        expect(find.byType(FarmsListScreen), findsOneWidget);
+        expect(find.byType(PlaceholderPage), findsNothing);
+        expect(find.text('المزارع'), findsWidgets);
       } else {
         expect(
           find.byType(PlaceholderPage),
