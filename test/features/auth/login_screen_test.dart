@@ -4,6 +4,10 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:tarawa/core/widgets/app_widgets.dart';
 import 'package:tarawa/features/auth/data/mock_auth_service.dart';
 import 'package:tarawa/features/auth/screens/login_screen.dart';
+import 'package:tarawa/features/auth/widgets/auth_background.dart';
+import 'package:tarawa/features/auth/widgets/brand_lockup.dart';
+import 'package:tarawa/features/auth/widgets/google_logo_icon.dart';
+import 'package:tarawa/features/auth/widgets/login_brand_panel.dart';
 import 'package:tarawa/features/dashboard/screens/dashboard_screen.dart';
 import 'package:tarawa/features/splash/app_splash_screen.dart';
 import 'package:tarawa/main.dart';
@@ -267,6 +271,157 @@ void main() {
       expect(find.byType(AppSplashScreen), findsNothing);
       expect(find.byType(LoginScreen), findsNothing);
       expect(find.byType(DashboardScreen), findsOneWidget);
+    });
+  });
+
+  group('Redesigned visual identity and interactive flows (#43)', () {
+    testWidgets(
+      'renders frosted background, brand lockup, glass card and actions',
+      (WidgetTester tester) async {
+        await pumpSignedOut(tester, session: DemoSession());
+
+        expect(find.byType(AuthBackground), findsOneWidget);
+        expect(find.byType(BrandLockup), findsOneWidget);
+        expect(find.byType(GlassCard), findsOneWidget);
+        expect(find.byType(LanguageSelectorPill), findsOneWidget);
+        expect(find.byType(GoogleLogoIcon), findsOneWidget);
+        expect(find.text('معاً .. لزراعة أكثر أماناً'), findsOneWidget);
+        expect(find.text('نسيت كلمة المرور؟'), findsOneWidget);
+        expect(find.text('الدخول عبر Google'), findsOneWidget);
+        expect(find.text('إنشاء حساب جديد'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('forgot password sheet fills demo credentials and signs in', (
+      WidgetTester tester,
+    ) async {
+      final DemoSession session = DemoSession();
+      await pumpSignedOut(tester, session: session);
+
+      final Finder forgotFinder = find.text('نسيت كلمة المرور؟');
+      await tester.ensureVisible(forgotFinder);
+      await tester.tap(forgotFinder);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('تعبئة بيانات العرض التجريبية'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(submitButton());
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+
+      expect(session.isSignedIn, isTrue);
+      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Google demo sheet signs into dashboard smoothly', (
+      WidgetTester tester,
+    ) async {
+      final DemoSession session = DemoSession();
+      await pumpSignedOut(tester, session: session);
+
+      final Finder googleFinder = find.text('الدخول عبر Google');
+      await tester.ensureVisible(googleFinder);
+      await tester.tap(googleFinder);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('المتابعة والدخول'));
+      await tester.pumpAndSettle();
+
+      expect(session.isSignedIn, isTrue);
+      expect(session.email, MockAuthService.demoEmail);
+      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('create demo account registers in memory and logs in', (
+      WidgetTester tester,
+    ) async {
+      final DemoSession session = DemoSession();
+      await pumpSignedOut(tester, session: session);
+
+      final Finder signUpFinder = find.text('إنشاء حساب جديد');
+      await tester.ensureVisible(signUpFinder);
+      await tester.tap(signUpFinder);
+      await tester.pumpAndSettle();
+
+      final Finder sheetFields = find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.byType(TextFormField),
+      );
+      await tester.enterText(sheetFields.at(0), 'أحمد المزارع');
+      await tester.enterText(sheetFields.at(1), 'farmer@tarawa.app');
+      await tester.enterText(sheetFields.at(2), 'secret123');
+
+      await tester.tap(find.text('إنشاء وتعبئة الحساب'));
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(submitButton());
+      await tester.tap(submitButton());
+      await tester.pumpAndSettle();
+
+      expect(session.isSignedIn, isTrue);
+      expect(session.email, 'farmer@tarawa.app');
+      expect(find.byType(DashboardScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'language pill toggles login copy between Arabic RTL and English LTR',
+      (WidgetTester tester) async {
+        await pumpSignedOut(tester, session: DemoSession());
+
+        await tester.tap(find.byType(LanguageSelectorPill));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('English (Login preview)'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Sign In'), findsWidgets);
+        expect(find.text('Continue with Google'), findsOneWidget);
+        expect(
+          Directionality.of(tester.element(find.text('Sign In').first)),
+          TextDirection.ltr,
+        );
+
+        await tester.tap(find.byType(LanguageSelectorPill));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('العربية (الافتراضية)'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('تسجيل الدخول'), findsWidgets);
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets('no overflow at 360, 768 and 1280 with 2.0 text scale', (
+      WidgetTester tester,
+    ) async {
+      for (final Size size in <Size>[
+        const Size(360, 800),
+        const Size(768, 1024),
+        const Size(1280, 800),
+      ]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
+            child: TarawaApp(session: DemoSession()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'overflow at $size with 2.0 textScale',
+        );
+        expect(find.byType(LoginScreen), findsOneWidget);
+      }
     });
   });
 }
