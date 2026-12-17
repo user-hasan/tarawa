@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Brand primary (#124029) behind the adaptive launcher foreground. -->
-    <color name="ic_launcher_background">#124029</color>
+    <!-- Soft agricultural canvas (#F5F8F4) matching AppColors.canvas for contrast. -->
+    <color name="ic_launcher_background">#F5F8F4</color>
 </resources>
