@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_opacity.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../data/crop_filters.dart';
 import 'crop_status_badge.dart';
+import 'crop_thumbnail.dart';
 
-/// Desktop data table displaying resolved crops (TAR-12).
+/// Desktop data table displaying resolved crops (TAR-12 / UI #43).
 ///
 /// Built inside [AppCard] with flex columns instead of Material `DataTable` so
-/// Arabic labels wrap safely without horizontal clipping at wide breakpoints.
+/// Arabic labels wrap safely without horizontal clipping at wide breakpoints,
+/// while presenting each crop's framed studio image or fallback icon.
 class CropTable extends StatelessWidget {
   const CropTable({super.key, required this.items, required this.onSelectCrop});
 
@@ -27,11 +30,13 @@ class CropTable extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           DecoratedBox(
-            decoration: const BoxDecoration(color: AppColors.surfaceAlt),
+            decoration: BoxDecoration(
+              color: AppColors.mint.withValues(alpha: AppOpacity.glassFill),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
+                vertical: AppSpacing.md,
               ),
               child: Row(
                 children: <Widget>[
@@ -74,7 +79,7 @@ class _HeaderCell extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyles.labelLarge.copyWith(
-            color: AppColors.textSecondary,
+            color: AppColors.primaryDark,
           ),
         ),
       ),
@@ -106,7 +111,7 @@ class _CropTableRow extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
+            constraints: const BoxConstraints(minHeight: AppSizes.controlXl),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,
@@ -122,20 +127,12 @@ class _CropTableRow extends StatelessWidget {
                       ),
                       child: Row(
                         children: <Widget>[
-                          Container(
-                            width: AppSizes.avatarSm,
-                            height: AppSizes.avatarSm,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryLight,
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                            ),
-                            child: const Icon(
-                              Icons.eco_outlined,
-                              size: AppSizes.iconSm,
-                              color: AppColors.primary,
-                            ),
+                          CropThumbnail(
+                            crop: item.crop,
+                            size: AppSizes.avatarLg,
+                            borderRadius: AppRadius.md,
                           ),
-                          const SizedBox(width: AppSpacing.xs),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
                               item.crop.name,
@@ -154,11 +151,28 @@ class _CropTableRow extends StatelessWidget {
                       padding: const EdgeInsetsDirectional.only(
                         end: AppSpacing.sm,
                       ),
-                      child: Text(
-                        item.crop.type,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodyMedium,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryLight,
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xs,
+                              vertical: 2,
+                            ),
+                            child: Text(
+                              item.crop.type,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.labelSmall.copyWith(
+                                color: AppColors.primaryDark,
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -218,7 +232,7 @@ class _CropTableRow extends StatelessWidget {
                   const Icon(
                     Icons.chevron_right,
                     size: AppSizes.iconLg,
-                    color: AppColors.textSecondary,
+                    color: AppColors.primary,
                   ),
                 ],
               ),

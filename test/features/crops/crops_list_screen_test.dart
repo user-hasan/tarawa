@@ -4,10 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:tarawa/core/constants/app_constants.dart';
 import 'package:tarawa/core/theme/app_theme.dart';
+import 'package:tarawa/core/widgets/app_widgets.dart';
+import 'package:tarawa/features/crops/data/crop_media.dart';
 import 'package:tarawa/features/crops/screens/crops_list_screen.dart';
 import 'package:tarawa/features/crops/widgets/crop_card.dart';
 import 'package:tarawa/features/crops/widgets/crop_status_badge.dart';
 import 'package:tarawa/features/crops/widgets/crop_table.dart';
+import 'package:tarawa/features/crops/widgets/crop_thumbnail.dart';
 import 'package:tarawa/features/shell/app_shell.dart';
 import 'package:tarawa/routes/app_routes.dart';
 import 'package:tarawa/routes/demo_session.dart';
@@ -318,6 +321,134 @@ void main() {
             TextDirection.rtl,
           );
         }
+      },
+    );
+
+    test('CropMedia resolves studio assets for all seeded crops and returns null for unknown types', () {
+      for (final Crop seeded in MockSeed.crops) {
+        expect(
+          CropMedia.assetForCrop(seeded),
+          isNotNull,
+          reason: '${seeded.name} (${seeded.type}) should resolve an image',
+        );
+      }
+
+      final Crop unknownCrop = Crop(
+        id: 'crop-unknown',
+        name: 'سمسم حضرمي',
+        type: 'سمسم',
+        farmId: 'farm-001',
+        plantedAt: DateTime(2026, 6, 1),
+        status: CropStatus.growing,
+      );
+      expect(CropMedia.assetForCrop(unknownCrop), isNull);
+    });
+
+    testWidgets(
+      'displays crop studio images for matched crops and icon fallback for unmatched crops',
+      (WidgetTester tester) async {
+        final Crop unmatched = Crop(
+          id: 'crop-custom',
+          name: 'سمسم الوادي',
+          type: 'سمسم',
+          farmId: 'farm-001',
+          plantedAt: DateTime(2026, 6, 1),
+          status: CropStatus.growing,
+          waterSourceId: 'ws-001',
+        );
+        final AppStore store = AppStore(
+          cropRepository: InMemoryCropRepository(<Crop>[
+            MockSeed.crops.first,
+            unmatched,
+          ]),
+        );
+
+        await _pumpCropsScreen(
+          tester,
+          store: store,
+          size: const Size(360, 800),
+        );
+
+        expect(find.byType(GlassCard), findsOneWidget);
+        expect(find.byType(SoftCard), findsOneWidget);
+        expect(find.byType(CropThumbnail), findsNWidgets(2));
+        expect(
+          find.descendant(
+            of: find.byType(CropThumbnail).first,
+            matching: find.byType(Image),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(CropThumbnail).last,
+            matching: find.byIcon(Icons.eco_outlined),
+          ),
+          findsOneWidget,
+        );
+
+        // Verify desktop CropTable renders studio thumbnail and fallback too.
+        await _pumpCropsScreen(
+          tester,
+          store: store,
+          size: const Size(1280, 800),
+        );
+        expect(find.byType(CropTable), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(CropTable),
+            matching: find.byType(Image),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.descendant(
+              of: find.byType(CropTable),
+              matching: find.byType(CropThumbnail),
+            ),
+            matching: find.byIcon(Icons.eco_outlined),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'summary KPI cards have identical height on phone and filter on tap',
+      (WidgetTester tester) async {
+        final AppStore store = AppStore();
+        await _pumpCropsScreen(
+          tester,
+          store: store,
+          size: const Size(360, 800),
+        );
+
+        final List<String> labels = <String>[
+          'إجمالي المحاصيل',
+          'قيد النمو',
+          'تم الحصاد',
+          'معرّضة للخطر',
+        ];
+        final List<double> heights = labels.map((String label) {
+          final Finder card = find
+              .ancestor(
+                of: find.text(label),
+                matching: find.byType(ConstrainedBox),
+              )
+              .first;
+          return tester.getSize(card).height;
+        }).toList();
+
+        expect(heights.toSet().length, 1, reason: 'KPI card heights: $heights');
+
+        await tester.tap(find.text('معرّضة للخطر'));
+        await tester.pumpAndSettle();
+        expect(find.text('زيتون مادبا'), findsOneWidget);
+        expect(find.text('نخيل حضرموت'), findsOneWidget);
+        expect(find.text('بن يمني'), findsNothing);
+        expect(tester.takeException(), isNull);
       },
     );
   });
