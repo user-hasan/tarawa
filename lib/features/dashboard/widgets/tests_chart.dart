@@ -35,15 +35,26 @@ class TestsChart extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Icon(
-                Icons.bar_chart_outlined,
-                color: AppColors.primaryDark,
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.all(AppSpacing.xs),
+                  child: Icon(
+                    Icons.bar_chart_outlined,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   'توزيع نتائج الفحوصات',
-                  style: AppTextStyles.titleMedium,
+                  style: AppTextStyles.titleMedium.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],
@@ -71,10 +82,24 @@ class TestsChart extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(
-                        formatAppMetric(context, count),
-                        style: AppTextStyles.labelLarge.copyWith(
-                          color: waterTestStatusColor(status),
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: waterTestStatusColor(status)
+                              .withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                            vertical: 2,
+                          ),
+                          child: Text(
+                            formatAppMetric(context, count),
+                            style: AppTextStyles.labelLarge.copyWith(
+                              color: waterTestStatusColor(status),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xxs),

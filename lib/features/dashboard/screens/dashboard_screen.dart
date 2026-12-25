@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_gradients.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_widgets.dart';
@@ -12,7 +12,9 @@ import '../../farms/models/farm.dart';
 import '../../lab_results/models/lab_result.dart';
 import '../../water_sources/models/water_source.dart';
 import '../../water_tests/models/water_test.dart';
+import '../widgets/dashboard_hero_banner.dart';
 import '../widgets/dashboard_kpi_grid.dart';
+import '../widgets/dashboard_quick_actions.dart';
 import '../widgets/recent_activity.dart';
 import '../widgets/recent_alerts.dart';
 import '../widgets/tests_chart.dart';
@@ -185,94 +187,119 @@ class DashboardScreen extends StatelessWidget {
       ),
     ];
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSizes.contentMax),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              HeroCard(
-                title: 'مرحبًا بك في طراوة',
-                subtitle: 'نظرة فورية على منظومة الري ومياهها من البيانات التجريبية الحالية.',
-                leading: const Icon(
-                  Icons.water_drop_outlined,
-                  color: AppColors.onPrimary,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              if (isEmpty)
-                const AppCard(
-                  elevated: true,
-                  child: AppEmptyState(
-                    icon: Icons.insights_outlined,
-                    message: 'لا توجد بيانات لعرضها بعد — ستظهر المؤشرات هنا فور إضافة سجلات تجريبية.',
-                  ),
-                )
-              else ...<Widget>[
-                DashboardKpiGrid(items: kpis),
-                const SizedBox(height: AppSpacing.lg),
-                LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints constraints) {
-                    final Widget summary = WaterQualitySummary(counts: counts);
-                    final Widget chart = TestsChart(counts: counts);
-                    if (constraints.maxWidth >= _wideBreakpoint) {
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Expanded(child: summary),
-                          const SizedBox(width: AppSpacing.lg),
-                          Expanded(child: chart),
-                        ],
-                      );
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        summary,
-                        const SizedBox(height: AppSpacing.lg),
-                        chart,
-                      ],
-                    );
-                  },
+    return DecoratedBox(
+      decoration: const BoxDecoration(gradient: AppGradients.mintWash),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: AppSizes.contentMax),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                const DashboardHeroBanner(
+                  title: 'مرحبًا بك في طراوة',
+                  subtitle: 'نظرة فورية على منظومة الري ومياهها من البيانات التجريبية الحالية.',
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                LayoutBuilder(
-                  builder: (BuildContext context, BoxConstraints constraints) {
-                    final Widget alerts = RecentAlerts(
-                      alerts: recentAlerts,
-                      onTapAlert: (Alert alert) => navigator.pushNamed(
-                        '${AppRouteNames.alerts}/${alert.id}',
+                if (isEmpty)
+                  const AppCard(
+                    elevated: true,
+                    child: AppEmptyState(
+                      icon: Icons.insights_outlined,
+                      message: 'لا توجد بيانات لعرضها بعد — ستظهر المؤشرات هنا فور إضافة سجلات تجريبية.',
+                    ),
+                  )
+                else ...<Widget>[
+                  DashboardKpiGrid(items: kpis),
+                  const SizedBox(height: AppSpacing.lg),
+                  DashboardQuickActions(
+                    actions: <DashboardQuickActionItem>[
+                      DashboardQuickActionItem(
+                        label: 'إضافة مزرعة',
+                        icon: Icons.eco_outlined,
+                        onTap: () => navigator.pushNamed(AppRouteNames.farms),
                       ),
-                    );
-                    final Widget activity = RecentActivity(
-                      events: _activityEvents(store),
-                      onTapEvent: (DashboardActivityEvent event) =>
-                          navigator.pushNamed(event.path),
-                    );
-                    if (constraints.maxWidth >= _wideBreakpoint) {
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Expanded(child: alerts),
-                          const SizedBox(width: AppSpacing.lg),
-                          Expanded(child: activity),
-                        ],
-                      );
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        alerts,
-                        const SizedBox(height: AppSpacing.lg),
-                        activity,
-                      ],
-                    );
-                  },
-                ),
+                      DashboardQuickActionItem(
+                        label: 'فحص مياه',
+                        icon: Icons.science_outlined,
+                        onTap: () =>
+                            navigator.pushNamed(AppRouteNames.waterTests),
+                      ),
+                      DashboardQuickActionItem(
+                        label: 'عرض التقارير',
+                        icon: Icons.bar_chart_rounded,
+                        onTap: () =>
+                            navigator.pushNamed(AppRouteNames.labResults),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  LayoutBuilder(
+                    builder:
+                        (BuildContext context, BoxConstraints constraints) {
+                          final Widget summary = WaterQualitySummary(
+                            counts: counts,
+                          );
+                          final Widget chart = TestsChart(counts: counts);
+                          if (constraints.maxWidth >= _wideBreakpoint) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Expanded(child: summary),
+                                const SizedBox(width: AppSpacing.lg),
+                                Expanded(child: chart),
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              summary,
+                              const SizedBox(height: AppSpacing.lg),
+                              chart,
+                            ],
+                          );
+                        },
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  LayoutBuilder(
+                    builder:
+                        (BuildContext context, BoxConstraints constraints) {
+                          final Widget alerts = RecentAlerts(
+                            alerts: recentAlerts,
+                            onTapAlert: (Alert alert) => navigator.pushNamed(
+                              '${AppRouteNames.alerts}/${alert.id}',
+                            ),
+                          );
+                          final Widget activity = RecentActivity(
+                            events: _activityEvents(store),
+                            onTapEvent: (DashboardActivityEvent event) =>
+                                navigator.pushNamed(event.path),
+                          );
+                          if (constraints.maxWidth >= _wideBreakpoint) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: <Widget>[
+                                Expanded(child: alerts),
+                                const SizedBox(width: AppSpacing.lg),
+                                Expanded(child: activity),
+                              ],
+                            );
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              alerts,
+                              const SizedBox(height: AppSpacing.lg),
+                              activity,
+                            ],
+                          );
+                        },
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

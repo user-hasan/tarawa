@@ -51,10 +51,27 @@ class RecentActivity extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Icon(Icons.history_outlined, color: AppColors.primaryDark),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.all(AppSpacing.xs),
+                  child: Icon(
+                    Icons.history_outlined,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text('آخر الأنشطة', style: AppTextStyles.titleMedium),
+                child: Text(
+                  'آخر الأنشطة',
+                  style: AppTextStyles.titleMedium.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -69,48 +86,63 @@ class RecentActivity extends StatelessWidget {
             for (final DashboardActivityEvent event in events.take(
               5,
             )) ...<Widget>[
-              InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                onTap: () => onTapEvent(event),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Row(
-                    children: <Widget>[
-                      DecoratedBox(
-                        decoration: const BoxDecoration(
-                          color: AppColors.primaryLight,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xs),
-                          child: Icon(
-                            event.icon,
-                            size: AppSizes.iconMd,
-                            color: AppColors.primaryDark,
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.canvas,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(
+                      color: AppColors.border.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    onTap: () => onTapEvent(event),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xs,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          DecoratedBox(
+                            decoration: const BoxDecoration(
+                              color: AppColors.primaryLight,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.xs),
+                              child: Icon(
+                                event.icon,
+                                size: AppSizes.iconMd,
+                                color: AppColors.primaryDark,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              event.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.bodyMedium,
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  event.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.bodyMedium,
+                                ),
+                                const SizedBox(height: AppSpacing.xxs),
+                                Text(
+                                  dateFormat.format(event.date),
+                                  style: AppTextStyles.caption,
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: AppSpacing.xxs),
-                            Text(
-                              dateFormat.format(event.date),
-                              style: AppTextStyles.caption,
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
