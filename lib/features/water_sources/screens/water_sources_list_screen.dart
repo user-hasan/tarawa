@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_gradients.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -11,6 +12,7 @@ import '../data/water_source_filters.dart';
 import '../widgets/water_source_card.dart';
 import '../widgets/water_source_status_badge.dart';
 import '../widgets/water_source_table.dart';
+import '../widgets/water_sources_hero_banner.dart';
 
 /// Main water sources list screen with search, filters, summary KPIs, and
 /// responsive cards/table presentation (TAR-15, route `/water-sources`).
@@ -123,145 +125,103 @@ class _WaterSourcesListScreenState extends State<WaterSourcesListScreen> {
         final Map<WaterSourceStatus, int> statusCounts =
             WaterSourceFilters.countByStatus(allItems);
 
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: AppSizes.contentMax),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  _WaterSourcesHeader(onAddSource: _handleAddSource),
-                  const SizedBox(height: AppSpacing.lg),
-                  if (widget.isLoading)
-                    const _WaterSourcesLoadingState()
-                  else if (widget.errorMessage != null)
-                    _WaterSourcesErrorState(
-                      message: widget.errorMessage!,
-                      onRetry: widget.onRetry,
-                    )
-                  else ...<Widget>[
-                    _WaterSourcesSummaryStrip(
-                      totalCount: allItems.length,
-                      activeCount: statusCounts[WaterSourceStatus.active] ?? 0,
-                      maintenanceCount:
-                          statusCounts[WaterSourceStatus.maintenance] ?? 0,
-                      inactiveCount:
-                          statusCounts[WaterSourceStatus.inactive] ?? 0,
+        return DecoratedBox(
+          decoration: const BoxDecoration(gradient: AppGradients.mintWash),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppSizes.contentMax,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    WaterSourcesHeroBanner(
+                      title: 'مصادر المياه',
+                      subtitle: 'متابعة الآبار والعيون والقنوات والخزانات المسجّلة وحالة آخر فحص لها.',
+                      countLabel: '${allItems.length} مصدر',
+                      actionLabel: 'إضافة مصدر مياه',
+                      onAction: _handleAddSource,
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    if (allItems.isEmpty)
-                      _WaterSourcesEmptyState(onAddSource: _handleAddSource)
+                    if (widget.isLoading)
+                      const _WaterSourcesLoadingState()
+                    else if (widget.errorMessage != null)
+                      _WaterSourcesErrorState(
+                        message: widget.errorMessage!,
+                        onRetry: widget.onRetry,
+                      )
                     else ...<Widget>[
-                      _WaterSourcesFilterPanel(
-                        searchController: _searchController,
-                        criteria: effectiveCriteria,
-                        types: types,
-                        regions: regions,
+                      _WaterSourcesSummaryStrip(
                         totalCount: allItems.length,
-                        filteredCount: filteredItems.length,
-                        onSearchChanged: (String value) {
-                          setState(() {
-                            _criteria = effectiveCriteria.copyWith(
-                              searchQuery: value,
-                            );
-                          });
-                        },
-                        onStatusSelected: (WaterSourceStatus? status) {
-                          setState(() {
-                            _criteria = effectiveCriteria.copyWith(
-                              selectedStatus: status,
-                              clearStatus: status == null,
-                            );
-                          });
-                        },
-                        onTypeChanged: (String? type) {
-                          setState(() {
-                            _criteria = effectiveCriteria.copyWith(
-                              selectedType: type,
-                              clearType: type == null,
-                            );
-                          });
-                        },
-                        onRegionChanged: (String? region) {
-                          setState(() {
-                            _criteria = effectiveCriteria.copyWith(
-                              selectedRegion: region,
-                              clearRegion: region == null,
-                            );
-                          });
-                        },
-                        onReset: _resetFilters,
+                        activeCount:
+                            statusCounts[WaterSourceStatus.active] ?? 0,
+                        maintenanceCount:
+                            statusCounts[WaterSourceStatus.maintenance] ?? 0,
+                        inactiveCount:
+                            statusCounts[WaterSourceStatus.inactive] ?? 0,
                       ),
                       const SizedBox(height: AppSpacing.lg),
-                      if (filteredItems.isEmpty)
-                        _WaterSourcesNoResultsState(onReset: _resetFilters)
-                      else
-                        _WaterSourcesResponsiveCollection(
-                          items: filteredItems,
-                          onSelectSource: _handleOpenSource,
+                      if (allItems.isEmpty)
+                        _WaterSourcesEmptyState(onAddSource: _handleAddSource)
+                      else ...<Widget>[
+                        _WaterSourcesFilterPanel(
+                          searchController: _searchController,
+                          criteria: effectiveCriteria,
+                          types: types,
+                          regions: regions,
+                          totalCount: allItems.length,
+                          filteredCount: filteredItems.length,
+                          onSearchChanged: (String value) {
+                            setState(() {
+                              _criteria = effectiveCriteria.copyWith(
+                                searchQuery: value,
+                              );
+                            });
+                          },
+                          onStatusSelected: (WaterSourceStatus? status) {
+                            setState(() {
+                              _criteria = effectiveCriteria.copyWith(
+                                selectedStatus: status,
+                                clearStatus: status == null,
+                              );
+                            });
+                          },
+                          onTypeChanged: (String? type) {
+                            setState(() {
+                              _criteria = effectiveCriteria.copyWith(
+                                selectedType: type,
+                                clearType: type == null,
+                              );
+                            });
+                          },
+                          onRegionChanged: (String? region) {
+                            setState(() {
+                              _criteria = effectiveCriteria.copyWith(
+                                selectedRegion: region,
+                                clearRegion: region == null,
+                              );
+                            });
+                          },
+                          onReset: _resetFilters,
                         ),
+                        const SizedBox(height: AppSpacing.lg),
+                        if (filteredItems.isEmpty)
+                          _WaterSourcesNoResultsState(onReset: _resetFilters)
+                        else
+                          _WaterSourcesResponsiveCollection(
+                            items: filteredItems,
+                            onSelectSource: _handleOpenSource,
+                          ),
+                      ],
                     ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
-        );
-      },
-    );
-  }
-}
-
-class _WaterSourcesHeader extends StatelessWidget {
-  const _WaterSourcesHeader({required this.onAddSource});
-
-  final VoidCallback onAddSource;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final Widget heading = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text('مصادر المياه', style: AppTextStyles.headlineMedium),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              'متابعة الآبار والعيون والقنوات والخزانات المسجّلة وحالة آخر فحص لها.',
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
-        );
-
-        final Widget addButton = AppButton(
-          label: 'إضافة مصدر مياه',
-          icon: Icons.add,
-          onPressed: onAddSource,
-        );
-
-        if (constraints.maxWidth < 520) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              heading,
-              const SizedBox(height: AppSpacing.md),
-              addButton,
-            ],
-          );
-        }
-
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            Expanded(child: heading),
-            const SizedBox(width: AppSpacing.md),
-            addButton,
-          ],
         );
       },
     );
