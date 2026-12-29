@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_opacity.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../data/water_source_filters.dart';
 import 'water_source_status_badge.dart';
+import 'water_source_thumbnail.dart';
 
 /// Desktop data table displaying resolved water sources (TAR-15).
 ///
@@ -31,11 +33,13 @@ class WaterSourceTable extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           DecoratedBox(
-            decoration: const BoxDecoration(color: AppColors.surfaceAlt),
+            decoration: BoxDecoration(
+              color: AppColors.mint.withValues(alpha: AppOpacity.glassFill),
+            ),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.lg,
-                vertical: AppSpacing.sm,
+                vertical: AppSpacing.md,
               ),
               child: Row(
                 children: <Widget>[
@@ -81,7 +85,7 @@ class _HeaderCell extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyles.labelLarge.copyWith(
-            color: AppColors.textSecondary,
+            color: AppColors.primaryDark,
           ),
         ),
       ),
@@ -130,20 +134,12 @@ class _WaterSourceTableRow extends StatelessWidget {
                       ),
                       child: Row(
                         children: <Widget>[
-                          Container(
-                            width: AppSizes.avatarSm,
-                            height: AppSizes.avatarSm,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryLight,
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                            ),
-                            child: const Icon(
-                              Icons.water_drop_outlined,
-                              size: AppSizes.iconSm,
-                              color: AppColors.primary,
-                            ),
+                          WaterSourceThumbnail(
+                            source: item.source,
+                            size: AppSizes.avatarLg,
+                            borderRadius: AppRadius.md,
                           ),
-                          const SizedBox(width: AppSpacing.xs),
+                          const SizedBox(width: AppSpacing.sm),
                           Expanded(
                             child: Text(
                               item.source.name,
