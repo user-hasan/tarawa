@@ -4,6 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../models/farmer.dart';
+import 'farmer_avatar.dart';
 
 /// Summary header for the farmer details page (TAR-08).
 ///
@@ -33,7 +34,6 @@ class FarmerSummaryHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
     final Color statusColor = isActive ? AppColors.success : AppColors.danger;
     final String statusLabel = isActive ? 'نشط' : 'غير نشط';
 
@@ -48,15 +48,7 @@ class FarmerSummaryHeader extends StatelessWidget {
               final Widget identity = Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  CircleAvatar(
-                    radius: 30,
-                    backgroundColor: colors.primaryContainer,
-                    child: Icon(
-                      Icons.person_outline,
-                      color: colors.primary,
-                      size: 34,
-                    ),
-                  ),
+                  FarmerAvatar(farmer: farmer, size: 64),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: Column(

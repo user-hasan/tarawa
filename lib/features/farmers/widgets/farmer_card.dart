@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_opacity.dart';
+import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../models/farmer.dart';
+import 'farmer_avatar.dart';
 
 /// Visual rows of the card overflow menu (TAR-07).
 enum _FarmerCardAction { edit, delete }
 
+/// Modern, crisp farmer profile card displaying framed field portrait, status
+/// badge, and a serene canvas-tinted metadata strip (UI #43).
 class FarmerCard extends StatelessWidget {
   const FarmerCard({
     super.key,
@@ -25,7 +31,7 @@ class FarmerCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   /// Optional edit action. When both [onEdit] and [onDelete] are `null` the
-  /// overflow menu is hidden and the card looks exactly like TAR-06.
+  /// overflow menu is hidden.
   final VoidCallback? onEdit;
 
   /// Optional delete action, rendered in the danger colour.
@@ -35,162 +41,327 @@ class FarmerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final statusColor = isActive ? AppColors.success : AppColors.danger;
-    final statusLabel = isActive ? 'نشط' : 'غير نشط';
+    final Color statusColor = isActive ? AppColors.success : AppColors.danger;
+    final String statusLabel = isActive ? 'نشط' : 'غير نشط';
 
-    return Card(
-      elevation: 1,
-      margin: const EdgeInsets.only(bottom: 14),
-      color: colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: colors.outlineVariant, width: 0.7),
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(
+          color: AppColors.primary.withValues(alpha: AppOpacity.overlay),
+        ),
+        boxShadow: AppShadows.sm,
       ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    FarmerAvatar(farmer: farmer, size: 62),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            farmer.name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.titleMedium.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xxs),
+                          Row(
+                            children: <Widget>[
+                              const Icon(
+                                Icons.phone_outlined,
+                                size: 14,
+                                color: AppColors.textSecondary,
+                              ),
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: Text(
+                                  farmer.phone,
+                                  textDirection: TextDirection.ltr,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.bodySmall.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: statusColor.withValues(alpha: 0.10),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.pill,
+                              ),
+                              border: Border.all(
+                                color: statusColor.withValues(alpha: 0.28),
+                              ),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                                vertical: 3,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: <Widget>[
+                                  Icon(
+                                    isActive
+                                        ? Icons.check_circle_rounded
+                                        : Icons.pause_circle_filled_rounded,
+                                    size: 13,
+                                    color: statusColor,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Text(
+                                    statusLabel,
+                                    style: AppTextStyles.labelSmall.copyWith(
+                                      color: statusColor,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (_hasActions)
+                      PopupMenuButton<_FarmerCardAction>(
+                        tooltip: 'خيارات المزارع',
+                        icon: const Icon(
+                          Icons.more_vert,
+                          color: AppColors.textSecondary,
+                        ),
+                        onSelected: (_FarmerCardAction action) {
+                          switch (action) {
+                            case _FarmerCardAction.edit:
+                              onEdit?.call();
+                            case _FarmerCardAction.delete:
+                              onDelete?.call();
+                          }
+                        },
+                        itemBuilder: (BuildContext context) =>
+                            <PopupMenuEntry<_FarmerCardAction>>[
+                              if (onEdit != null)
+                                const PopupMenuItem<_FarmerCardAction>(
+                                  value: _FarmerCardAction.edit,
+                                  child: _MenuRow(
+                                    icon: Icons.edit_outlined,
+                                    label: 'تعديل',
+                                  ),
+                                ),
+                              if (onDelete != null)
+                                const PopupMenuItem<_FarmerCardAction>(
+                                  value: _FarmerCardAction.delete,
+                                  child: _MenuRow(
+                                    icon: Icons.delete_outline,
+                                    label: 'حذف',
+                                    color: AppColors.danger,
+                                  ),
+                                ),
+                            ],
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.canvas,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(
+                      color: AppColors.border.withValues(
+                        alpha: AppOpacity.soft,
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: LayoutBuilder(
+                      builder:
+                          (BuildContext context, BoxConstraints constraints) {
+                            final bool compact = constraints.maxWidth < 260;
+                            if (compact) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  _MetadataBadge(
+                                    icon: Icons.location_on_outlined,
+                                    label: 'المنطقة',
+                                    value: farmer.region,
+                                  ),
+                                  const SizedBox(height: AppSpacing.xs),
+                                  _MetadataBadge(
+                                    icon: Icons.agriculture_outlined,
+                                    label: 'المزارع',
+                                    value: farmsCount.toString(),
+                                    highlight: true,
+                                  ),
+                                ],
+                              );
+                            }
+
+                            return IntrinsicHeight(
+                              child: Row(
+                                children: <Widget>[
+                                  Expanded(
+                                    child: _MetadataBadge(
+                                      icon: Icons.location_on_outlined,
+                                      label: 'المنطقة',
+                                      value: farmer.region,
+                                    ),
+                                  ),
+                                  VerticalDivider(
+                                    width: AppSpacing.md,
+                                    thickness: 1,
+                                    color: AppColors.border.withValues(
+                                      alpha: AppOpacity.soft,
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: _MetadataBadge(
+                                      icon: Icons.agriculture_outlined,
+                                      label: 'المزارع',
+                                      value: farmsCount.toString(),
+                                      highlight: true,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: <Widget>[
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: AppColors.mint.withValues(
+                          alpha: AppOpacity.glassFill,
+                        ),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            Text(
+                              'عرض التفاصيل',
+                              style: AppTextStyles.labelSmall.copyWith(
+                                color: AppColors.primaryDark,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            const Icon(
+                              Icons.chevron_right,
+                              size: AppSizes.iconSm,
+                              color: AppColors.primaryDark,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _MetadataBadge extends StatelessWidget {
+  const _MetadataBadge({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.highlight = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: highlight ? AppColors.primaryLight : AppColors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: Icon(
+              icon,
+              size: 16,
+              color: highlight ? AppColors.primaryDark : AppColors.primary,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 25,
-                    backgroundColor: colors.primaryContainer,
-                    child: Icon(
-                      Icons.person_outline,
-                      color: colors.primary,
-                      size: 29,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          farmer.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          farmer.phone,
-                          textDirection: TextDirection.ltr,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: colors.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (_hasActions)
-                    PopupMenuButton<_FarmerCardAction>(
-                      tooltip: 'خيارات المزارع',
-                      icon: const Icon(Icons.more_vert),
-                      onSelected: (_FarmerCardAction action) {
-                        switch (action) {
-                          case _FarmerCardAction.edit:
-                            onEdit?.call();
-                          case _FarmerCardAction.delete:
-                            onDelete?.call();
-                        }
-                      },
-                      itemBuilder: (BuildContext context) =>
-                          <PopupMenuEntry<_FarmerCardAction>>[
-                            if (onEdit != null)
-                              const PopupMenuItem<_FarmerCardAction>(
-                                value: _FarmerCardAction.edit,
-                                child: _MenuRow(
-                                  icon: Icons.edit_outlined,
-                                  label: 'تعديل',
-                                ),
-                              ),
-                            if (onDelete != null)
-                              const PopupMenuItem<_FarmerCardAction>(
-                                value: _FarmerCardAction.delete,
-                                child: _MenuRow(
-                                  icon: Icons.delete_outline,
-                                  label: 'حذف',
-                                  color: AppColors.danger,
-                                ),
-                              ),
-                          ],
-                    ),
-                  const Icon(Icons.chevron_left, size: 20),
-                ],
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.labelSmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
               ),
-              const SizedBox(height: 18),
-              Divider(color: colors.outlineVariant, height: 1),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _InfoItem(
-                      icon: Icons.location_on_outlined,
-                      title: 'المنطقة',
-                      value: farmer.region,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _InfoItem(
-                      icon: Icons.agriculture_outlined,
-                      title: 'المزارع',
-                      value: farmsCount.toString(),
-                      highlight: true,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Text(
-                    'الحالة',
-                    style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          isActive ? Icons.check_circle : Icons.cancel,
-                          size: 15,
-                          color: statusColor,
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          statusLabel,
-                          style: TextStyle(
-                            color: statusColor,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.labelLarge.copyWith(
+                  color: highlight
+                      ? AppColors.primaryDark
+                      : AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ],
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -219,61 +390,6 @@ class _MenuRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _InfoItem extends StatelessWidget {
-  const _InfoItem({
-    required this.icon,
-    required this.title,
-    required this.value,
-    this.highlight = false,
-  });
-
-  final IconData icon;
-  final String title;
-  final String value;
-  final bool highlight;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Container(
-      padding: const EdgeInsets.all(11),
-      decoration: BoxDecoration(
-        color: highlight
-            ? colors.primaryContainer.withValues(alpha: 0.5)
-            : colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: colors.primary),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: colors.onSurfaceVariant),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.bold),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
