@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_gradients.dart';
+import '../../../core/theme/app_opacity.dart';
+import '../../../core/theme/app_shadows.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../routes/app_routes.dart';
 import '../../../shared/state/app_scope.dart';
@@ -10,8 +15,10 @@ import '../data/farm_filters.dart';
 import '../models/farm.dart';
 import '../widgets/farm_card.dart';
 import '../widgets/farm_table.dart';
+import '../widgets/farms_hero_banner.dart';
 
-/// Farms list with search and filters (TAR-09).
+/// Farms list with search, interactive KPI status strip, and collapsible
+/// region/owner filters (TAR-09 / UI #43).
 class FarmsListScreen extends StatefulWidget {
   const FarmsListScreen({super.key});
 
@@ -22,6 +29,7 @@ class FarmsListScreen extends StatefulWidget {
 class _FarmsListScreenState extends State<FarmsListScreen> {
   FarmFilters _filters = const FarmFilters();
   late final TextEditingController _searchController;
+  bool _showFiltersDrawer = false;
 
   @override
   void initState() {
@@ -45,12 +53,10 @@ class _FarmsListScreenState extends State<FarmsListScreen> {
   }
 
   void _openAdd() {
-    // TAR-10 will provide the real form; route is recognized by router (placeholder for now).
     Navigator.of(context).pushNamed('${AppRouteNames.farms}/new');
   }
 
   void _openDetails(Farm farm) {
-    // TAR-11 will provide the real details screen; route is recognized by router.
     Navigator.of(context).pushNamed('${AppRouteNames.farms}/${farm.id}');
   }
 
@@ -93,6 +99,13 @@ class _FarmsListScreenState extends State<FarmsListScreen> {
           farmersById: farmersById,
         );
 
+        final int activeCount = farms
+            .where((Farm f) => f.status == FarmStatus.active)
+            .length;
+        final int attentionCount = farms
+            .where((Farm f) => f.status == FarmStatus.needsAttention)
+            .length;
+
         return LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
             final double horizontal = constraints.maxWidth >= 900
@@ -100,46 +113,96 @@ class _FarmsListScreenState extends State<FarmsListScreen> {
                 : AppSpacing.md;
             final bool wide = constraints.maxWidth >= 900;
 
-            return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                horizontal,
-                AppSpacing.lg,
-                horizontal,
-                AppSpacing.xl,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1200),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: <Widget>[
-                      _buildHeader(
-                        context,
-                        total: farms.length,
-                        shown: filtered.length,
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                      _buildFilters(
-                        context,
-                        regions: regions,
-                        owners: owners,
-                        safeRegion: safeRegion,
-                        safeOwnerId: safeOwnerId,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
-                      if (farms.isEmpty)
-                        _buildEmptyState(context)
-                      else if (filtered.isEmpty)
-                        _buildNoResults(context)
-                      else
-                        _buildList(
-                          context,
-                          filtered: filtered,
-                          farmersById: farmersById,
-                          cropsById: cropsById,
-                          wide: wide,
+            return DecoratedBox(
+              decoration: const BoxDecoration(gradient: AppGradients.mintWash),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  horizontal,
+                  AppSpacing.md,
+                  horizontal,
+                  AppSpacing.xl,
+                ),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1200),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        FarmsHeroBanner(
+                          title: 'المزارع',
+                          subtitle: 'إدارة ومتابعة المزارع والمدرجات الزراعية ومصادرها.',
+                          countLabel: '${farms.length} مزرعة',
+                          actionLabel: 'إضافة مزرعة',
+                          onAction: _openAdd,
                         ),
-                    ],
+                        const SizedBox(height: AppSpacing.md),
+                        _FarmsKpiStrip(
+                          totalCount: farms.length,
+                          activeCount: activeCount,
+                          attentionCount: attentionCount,
+                          selectedStatus: _filters.status,
+                          onSelectStatus: (FarmStatus? status) =>
+                              _updateFilters(_filters.copyWith(status: status)),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        _buildCompactSearchBar(
+                          context,
+                          hasDropdownFilters:
+                              safeRegion != null || safeOwnerId != null,
+                        ),
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOutCubic,
+                          child: _showFiltersDrawer
+                              ? Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: AppSpacing.sm,
+                                  ),
+                                  child: _buildFiltersDrawer(
+                                    context,
+                                    regions: regions,
+                                    owners: owners,
+                                    safeRegion: safeRegion,
+                                    safeOwnerId: safeOwnerId,
+                                  ),
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(
+                                'عدد النتائج: ${filtered.length}',
+                                style: AppTextStyles.titleSmall.copyWith(
+                                  color: AppColors.primaryDark,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            if (effectiveFilters.hasActiveFilters)
+                              TextButton.icon(
+                                onPressed: _clearFilters,
+                                icon: const Icon(Icons.close_rounded, size: 16),
+                                label: const Text('مسح الفلاتر'),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        if (farms.isEmpty)
+                          _buildEmptyState(context)
+                        else if (filtered.isEmpty)
+                          _buildNoResults(context)
+                        else
+                          _buildList(
+                            context,
+                            filtered: filtered,
+                            farmersById: farmersById,
+                            cropsById: cropsById,
+                            wide: wide,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -150,83 +213,80 @@ class _FarmsListScreenState extends State<FarmsListScreen> {
     );
   }
 
-  Widget _buildHeader(
+  Widget _buildCompactSearchBar(
     BuildContext context, {
-    required int total,
-    required int shown,
+    required bool hasDropdownFilters,
   }) {
-    final ThemeData theme = Theme.of(context);
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final bool wide = constraints.maxWidth >= 700;
-        final Widget titleBlock = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'المزارع',
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
+    final bool active = _showFiltersDrawer || hasDropdownFilters;
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: AppSearchField(
+            controller: _searchController,
+            hintText: 'ابحث باسم المزرعة أو المالك أو المنطقة',
+            onChanged: (String value) =>
+                _updateFilters(_filters.copyWith(searchQuery: value)),
+            onClear: () {
+              _searchController.clear();
+              _updateFilters(_filters.copyWith(searchQuery: ''));
+            },
+          ),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Material(
+          color: active ? AppColors.primary : AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: InkWell(
+            onTap: () =>
+                setState(() => _showFiltersDrawer = !_showFiltersDrawer),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            child: Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(
+                  color: active ? AppColors.primary : AppColors.border,
+                ),
+                boxShadow: AppShadows.sm,
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                children: <Widget>[
+                  Icon(
+                    Icons.tune_rounded,
+                    color: active ? AppColors.onPrimary : AppColors.primaryDark,
+                  ),
+                  if (hasDropdownFilters)
+                    const Positioned(
+                      top: 9,
+                      left: 9,
+                      child: CircleAvatar(
+                        radius: 4,
+                        backgroundColor: AppColors.warning,
+                      ),
+                    ),
+                ],
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              _filters.hasActiveFilters
-                  ? 'عرض $shown من أصل $total مزرعة'
-                  : 'إدارة ومتابعة المزارع المسجلة ($total)',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        );
-        final Widget addButton = AppButton(
-          label: 'إضافة مزرعة',
-          icon: Icons.add,
-          onPressed: _openAdd,
-        );
-        if (!wide) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              titleBlock,
-              const SizedBox(height: AppSpacing.md),
-              addButton,
-            ],
-          );
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Expanded(child: titleBlock),
-            const SizedBox(width: AppSpacing.md),
-            addButton,
-          ],
-        );
-      },
+          ),
+        ),
+      ],
     );
   }
 
-  Widget _buildFilters(
+  Widget _buildFiltersDrawer(
     BuildContext context, {
     required List<String> regions,
     required List<Farmer> owners,
     required String? safeRegion,
     required String? safeOwnerId,
   }) {
-    return AppCard(
+    return SoftCard(
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          AppTextField(
-            controller: _searchController,
-            label: 'بحث',
-            hint: 'ابحث باسم المزرعة أو المالك أو المنطقة',
-            prefixIcon: Icons.search,
-            onChanged: (String value) =>
-                _updateFilters(_filters.copyWith(searchQuery: value)),
-          ),
-          const SizedBox(height: AppSpacing.md),
           Wrap(
             spacing: AppSpacing.md,
             runSpacing: AppSpacing.md,
@@ -291,16 +351,6 @@ class _FarmsListScreenState extends State<FarmsListScreen> {
                       _updateFilters(_filters.copyWith(ownerId: value)),
                 ),
               ),
-              if (_filters.hasActiveFilters)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: AppButton(
-                    label: 'مسح الفلاتر',
-                    icon: Icons.clear,
-                    variant: AppButtonVariant.outlined,
-                    onPressed: _clearFilters,
-                  ),
-                ),
             ],
           ),
         ],
@@ -327,14 +377,11 @@ class _FarmsListScreenState extends State<FarmsListScreen> {
     return Column(
       children: <Widget>[
         for (final Farm farm in filtered)
-          Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: FarmCard(
-              farm: farm,
-              ownerName: farmOwnerName(farm, farmersById),
-              cropsSummary: farmCropsSummary(farm, cropsById),
-              onTap: () => _openDetails(farm),
-            ),
+          FarmCard(
+            farm: farm,
+            ownerName: farmOwnerName(farm, farmersById),
+            cropsSummary: farmCropsSummary(farm, cropsById),
+            onTap: () => _openDetails(farm),
           ),
       ],
     );
@@ -380,6 +427,143 @@ class _FarmsListScreenState extends State<FarmsListScreen> {
   }
 }
 
+class _FarmsKpiStrip extends StatelessWidget {
+  const _FarmsKpiStrip({
+    required this.totalCount,
+    required this.activeCount,
+    required this.attentionCount,
+    required this.selectedStatus,
+    required this.onSelectStatus,
+  });
+
+  final int totalCount;
+  final int activeCount;
+  final int attentionCount;
+  final FarmStatus? selectedStatus;
+  final ValueChanged<FarmStatus?> onSelectStatus;
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Expanded(
+            child: _KpiFilterPill(
+              label: 'الكل',
+              count: totalCount,
+              icon: Icons.landscape_outlined,
+              accent: AppColors.primary,
+              selected: selectedStatus == null,
+              onTap: () => onSelectStatus(null),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: _KpiFilterPill(
+              label: 'نشطة',
+              count: activeCount,
+              icon: Icons.check_circle_outline,
+              accent: AppColors.success,
+              selected: selectedStatus == FarmStatus.active,
+              onTap: () => onSelectStatus(FarmStatus.active),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Expanded(
+            child: _KpiFilterPill(
+              label: 'تحتاج متابعة',
+              count: attentionCount,
+              icon: Icons.warning_amber_rounded,
+              accent: AppColors.warning,
+              selected: selectedStatus == FarmStatus.needsAttention,
+              onTap: () => onSelectStatus(FarmStatus.needsAttention),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KpiFilterPill extends StatelessWidget {
+  const _KpiFilterPill({
+    required this.label,
+    required this.count,
+    required this.icon,
+    required this.accent,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final int count;
+  final IconData icon;
+  final Color accent;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? accent.withValues(alpha: 0.12) : AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(
+              color: selected
+                  ? accent
+                  : AppColors.border.withValues(alpha: AppOpacity.soft),
+              width: selected ? 1.5 : 1,
+            ),
+            boxShadow: selected ? null : AppShadows.sm,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Icon(icon, size: 16, color: accent),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.labelSmall.copyWith(
+                        color: selected ? accent : AppColors.textSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                count.toString(),
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: selected ? accent : AppColors.textPrimary,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Dropdown<T> extends StatelessWidget {
   const _Dropdown({
     required this.label,
@@ -398,7 +582,13 @@ class _Dropdown<T> extends StatelessWidget {
     return DropdownButtonFormField<T>(
       initialValue: value,
       isExpanded: true,
-      decoration: InputDecoration(labelText: label),
+      decoration: InputDecoration(
+        labelText: label,
+        isDense: true,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+      ),
       items: items,
       onChanged: onChanged,
     );

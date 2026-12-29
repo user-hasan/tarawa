@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_opacity.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../data/farm_filters.dart';
 import '../models/farm.dart';
+import 'farm_thumbnail.dart';
 
 /// Desktop table for farms (TAR-09).
 class FarmTable extends StatelessWidget {
@@ -61,21 +63,26 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextStyle? style = Theme.of(context).textTheme.labelLarge
         ?.copyWith(fontWeight: FontWeight.bold);
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.mint.withValues(alpha: AppOpacity.glassFill),
       ),
-      child: Row(
-        children: <Widget>[
-          _Cell(width: 220, child: Text('المزرعة', style: style)),
-          _Cell(width: 170, child: Text('المالك', style: style)),
-          _Cell(width: 130, child: Text('المنطقة', style: style)),
-          _Cell(width: 100, child: Text('المساحة', style: style)),
-          _Cell(width: 220, child: Text('المحاصيل', style: style)),
-          _Cell(width: 160, child: Text('الحالة', style: style)),
-          const SizedBox(width: 40),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          children: <Widget>[
+            _Cell(width: 240, child: Text('المزرعة', style: style)),
+            _Cell(width: 170, child: Text('المالك', style: style)),
+            _Cell(width: 130, child: Text('المنطقة', style: style)),
+            _Cell(width: 100, child: Text('المساحة', style: style)),
+            _Cell(width: 220, child: Text('المحاصيل', style: style)),
+            _Cell(width: 160, child: Text('الحالة', style: style)),
+            const SizedBox(width: 40),
+          ],
+        ),
       ),
     );
   }
@@ -107,12 +114,24 @@ class _Row extends StatelessWidget {
         child: Row(
           children: <Widget>[
             _Cell(
-              width: 220,
-              child: Text(
-                farm.name,
-                style: body?.copyWith(fontWeight: FontWeight.w600),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              width: 240,
+              child: Row(
+                children: <Widget>[
+                  FarmThumbnail(
+                    farm: farm,
+                    size: 38,
+                    borderRadius: AppRadius.md,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      farm.name,
+                      style: body?.copyWith(fontWeight: FontWeight.w600),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
               ),
             ),
             _Cell(
