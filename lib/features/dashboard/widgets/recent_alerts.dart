@@ -47,13 +47,27 @@ class RecentAlerts extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              const Icon(
-                Icons.notifications_outlined,
-                color: AppColors.primaryDark,
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.all(AppSpacing.xs),
+                  child: Icon(
+                    Icons.notifications_outlined,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: Text('أحدث التنبيهات', style: AppTextStyles.titleMedium),
+                child: Text(
+                  'أحدث التنبيهات',
+                  style: AppTextStyles.titleMedium.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
@@ -66,56 +80,71 @@ class RecentAlerts extends StatelessWidget {
             )
           else
             for (final Alert alert in alerts.take(5)) ...<Widget>[
-              InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                onTap: () => onTapAlert(alert),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Row(
-                    children: <Widget>[
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: AppFeedback.statusBackground(
-                            _statusFor(alert.severity),
-                          ),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.xs),
-                          child: Icon(
-                            Icons.notifications_outlined,
-                            size: AppSizes.iconMd,
-                            color: AppFeedback.statusForeground(
-                              _statusFor(alert.severity),
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.canvas,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(
+                      color: AppColors.border.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    onTap: () => onTapAlert(alert),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xs,
+                      ),
+                      child: Row(
+                        children: <Widget>[
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: AppFeedback.statusBackground(
+                                _statusFor(alert.severity),
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.xs),
+                              child: Icon(
+                                Icons.notifications_outlined,
+                                size: AppSizes.iconMd,
+                                color: AppFeedback.statusForeground(
+                                  _statusFor(alert.severity),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: <Widget>[
-                            Text(
-                              alert.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.bodyMedium,
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Text(
+                                  alert.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.bodyMedium,
+                                ),
+                                const SizedBox(height: AppSpacing.xxs),
+                                Text(
+                                  '${alert.type} • ${dateFormat.format(alert.date)}',
+                                  style: AppTextStyles.caption,
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: AppSpacing.xxs),
-                            Text(
-                              '${alert.type} • ${dateFormat.format(alert.date)}',
-                              style: AppTextStyles.caption,
-                            ),
-                          ],
-                        ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right,
+                            color: AppColors.textSecondary,
+                          ),
+                        ],
                       ),
-                      const Icon(
-                        Icons.chevron_right,
-                        color: AppColors.textSecondary,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
