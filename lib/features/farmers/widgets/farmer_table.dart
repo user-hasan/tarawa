@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_opacity.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../models/farmer.dart';
+import 'farmer_avatar.dart';
 
 class FarmerTable extends StatelessWidget {
   const FarmerTable({
@@ -44,7 +47,7 @@ class FarmerTable extends StatelessWidget {
             child: DataTable(
               showCheckboxColumn: false,
               headingRowColor: WidgetStatePropertyAll(
-                colors.surfaceContainerHighest,
+                AppColors.mint.withValues(alpha: AppOpacity.glassFill),
               ),
               columnSpacing: 28,
               horizontalMargin: 20,
@@ -68,11 +71,25 @@ class FarmerTable extends StatelessWidget {
                   onSelectChanged: (_) => onSelect(farmer),
                   cells: <DataCell>[
                     DataCell(
-                      Text(
-                        farmer.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      Row(
+                        children: <Widget>[
+                          FarmerAvatar(
+                            farmer: farmer,
+                            size: 36,
+                            borderRadius: AppRadius.md,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Flexible(
+                            child: Text(
+                              farmer.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     DataCell(
